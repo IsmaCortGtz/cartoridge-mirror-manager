@@ -12,3 +12,129 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+.doc-content h1 {
+    margin-bottom: 1rem;
+    font-size: 2rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.doc-content h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    scroll-margin-top: 5rem;
+}
+
+.doc-content h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    scroll-margin-top: 5rem;
+}
+
+.doc-content p {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.7;
+    color: #cbd5e1;
+}
+
+.doc-content ul,
+.doc-content ol {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-left: 1.5rem;
+    color: #cbd5e1;
+}
+
+.doc-content ul {
+    list-style-type: disc;
+}
+
+.doc-content ol {
+    list-style-type: decimal;
+}
+
+.doc-content li {
+    margin-top: 0.35rem;
+    margin-bottom: 0.35rem;
+    line-height: 1.65;
+}
+
+.doc-content a {
+    color: #2dd4bf;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.doc-content a:hover {
+    color: #67e8f9;
+}
+
+.doc-content code {
+    border-radius: 0.375rem;
+    background-color: #0f172a;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.875em;
+    color: #67e8f9;
+}
+
+.doc-content pre {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid #1e293b;
+    background-color: #020617;
+    padding: 1rem;
+}
+
+.doc-content pre code {
+    background-color: transparent;
+    padding: 0;
+    color: #e2e8f0;
+}
+
+.doc-content table {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.doc-content th,
+.doc-content td {
+    border: 1px solid #1e293b;
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+}
+
+.doc-content th {
+    background-color: #0f172a;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.doc-content td {
+    color: #cbd5e1;
+}
+
+.doc-content blockquote {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    border-left: 3px solid #2dd4bf;
+    background-color: rgb(15 23 42 / 0.7);
+    padding: 0.75rem 1rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: #cbd5e1;
+}

@@ -1,0 +1,224 @@
+import { A, useParams } from '@solidjs/router';
+import { createMemo, createResource, createSignal, For, Show, type Component } from 'solid-js';
+
+interface DocNavItem {
+    slug: string;
+    title: string;
+}
+
+interface DocHeading {
+    id: string;
+    level: number;
+    text: string;
+}
+
+interface DocPayload {
+    doc: {
+        slug: string;
+        title: string;
+        markdown: string;
+        html: string;
+        headings: DocHeading[];
+    };
+    nav: DocNavItem[];
+}
+
+async function fetchDoc(slug: string): Promise<DocPayload> {
+    const response = await fetch(`/api/docs/${encodeURIComponent(slug)}`, {
+        headers: { Accept: 'application/json' },
+    });
+
+    if (!response.ok) {
+        throw new Error(response.status === 404 ? 'Documentation page not found.' : 'Failed to load documentation.');
+    }
+
+    return (await response.json()) as DocPayload;
+}
+
+export const DocsPage: Component = () => {
+    const params = useParams<{ slug?: string }>();
+    const [search, setSearch] = createSignal('');
+    const [sidebarOpen, setSidebarOpen] = createSignal(false);
+
+    const activeSlug = createMemo(() => params.slug || 'index');
+    const [data] = createResource(activeSlug, fetchDoc);
+
+    const filteredNav = createMemo(() => {
+        const nav = data()?.nav ?? [];
+        const needle = search().trim().toLowerCase();
+        if (!needle) {
+            return nav;
+        }
+        return nav.filter(
+            (item) => item.title.toLowerCase().includes(needle) || item.slug.toLowerCase().includes(needle),
+        );
+    });
+
+    const adjacent = createMemo(() => {
+        const nav = data()?.nav ?? [];
+        const index = nav.findIndex((item) => item.slug === activeSlug());
+        if (index < 0) {
+            return { prev: null as DocNavItem | null, next: null as DocNavItem | null };
+        }
+        return {
+            prev: index > 0 ? nav[index - 1] : null,
+            next: index < nav.length - 1 ? nav[index + 1] : null,
+        };
+    });
+
+    const docHref = (slug: string) => (slug === 'index' ? '/docs' : `/docs/${slug}`);
+
+    return (
+        <div class="min-h-screen bg-slate-950 text-slate-100">
+            <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+                <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+                    <div class="flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setSidebarOpen((open) => !open)}
+                            class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 lg:hidden"
+                        >
+                            Menu
+                        </button>
+                        <A href="/" class="flex items-center gap-2 text-sm font-semibold text-slate-50">
+                            <span class="inline-block h-2.5 w-2.5 rounded-full bg-teal-400" />
+                            CartoRidge Mirror Manager
+                        </A>
+                        <span class="text-slate-600">/</span>
+                        <span class="text-sm font-medium text-teal-300">Docs</span>
+                    </div>
+
+                    <div class="flex items-center gap-3 text-xs text-slate-400">
+                        <span class="hidden sm:inline">Single source: docs/{activeSlug()}.md</span>
+                        <A
+                            href="/"
+                            class="rounded-lg border border-slate-700 px-3 py-1.5 font-medium text-slate-200 hover:border-teal-500/50 hover:text-teal-300"
+                        >
+                            Home
+                        </A>
+                    </div>
+                </div>
+            </header>
+
+            <div class="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)_210px]">
+                <aside
+                    class={`${sidebarOpen() ? 'block' : 'hidden'} lg:block lg:sticky lg:top-20 lg:self-start`}
+                    aria-label="Documentation navigation"
+                >
+                    <div class="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 lg:border-0 lg:bg-transparent lg:p-0">
+                        <input
+                            type="search"
+                            value={search()}
+                            onInput={(event) => setSearch(event.currentTarget.value)}
+                            placeholder="Filter guides..."
+                            class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-teal-400 focus:outline-none"
+                        />
+
+                        <nav class="flex flex-col gap-1">
+                            <For each={filteredNav()}>
+                                {(item) => (
+                                    <A
+                                        href={docHref(item.slug)}
+                                        onClick={() => setSidebarOpen(false)}
+                                        class={`rounded-lg px-3 py-2 text-sm transition ${
+                                            activeSlug() === item.slug
+                                                ? 'bg-teal-500/15 font-medium text-teal-300'
+                                                : 'text-slate-300 hover:bg-slate-900 hover:text-slate-100'
+                                        }`}
+                                    >
+                                        {item.title}
+                                    </A>
+                                )}
+                            </For>
+                        </nav>
+                    </div>
+                </aside>
+
+                <main class="min-w-0">
+                    <Show
+                        when={!data.loading}
+                        fallback={<div class="py-12 text-sm text-slate-400">Loading documentation...</div>}
+                    >
+                        <Show
+                            when={data.error === undefined && data()}
+                            fallback={
+                                <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-6 text-amber-200">
+                                    <h1 class="text-lg font-semibold">Page unavailable</h1>
+                                    <p class="mt-2 text-sm">
+                                        {data.error instanceof Error
+                                            ? data.error.message
+                                            : 'Documentation page not found.'}
+                                    </p>
+                                    <A
+                                        href="/docs"
+                                        class="mt-4 inline-block text-sm font-medium text-teal-300 underline"
+                                    >
+                                        Return to documentation index
+                                    </A>
+                                </div>
+                            }
+                        >
+                            {(payload) => (
+                                <>
+                                    {/* HTML is rendered server-side by pulldown-cmark with raw HTML escaped. */}
+                                    <article class="doc-content" innerHTML={payload().doc.html} />
+
+                                    <div class="mt-12 grid gap-4 border-t border-slate-800 pt-6 sm:grid-cols-2">
+                                        <Show when={adjacent().prev} fallback={<div />}>
+                                            {(prev) => (
+                                                <A
+                                                    href={docHref(prev().slug)}
+                                                    class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 hover:border-teal-500/40"
+                                                >
+                                                    <span class="block text-xs text-slate-500">Previous</span>
+                                                    <span class="mt-1 block text-sm font-medium text-teal-300">
+                                                        {prev().title}
+                                                    </span>
+                                                </A>
+                                            )}
+                                        </Show>
+                                        <Show when={adjacent().next}>
+                                            {(next) => (
+                                                <A
+                                                    href={docHref(next().slug)}
+                                                    class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-right hover:border-teal-500/40"
+                                                >
+                                                    <span class="block text-xs text-slate-500">Next</span>
+                                                    <span class="mt-1 block text-sm font-medium text-teal-300">
+                                                        {next().title}
+                                                    </span>
+                                                </A>
+                                            )}
+                                        </Show>
+                                    </div>
+                                </>
+                            )}
+                        </Show>
+                    </Show>
+                </main>
+
+                <aside class="hidden lg:block lg:sticky lg:top-20 lg:self-start" aria-label="On this page">
+                    <Show when={(data()?.doc.headings.length ?? 0) > 0}>
+                        <div class="flex flex-col gap-2 border-l border-slate-800 pl-4">
+                            <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                On this page
+                            </span>
+                            <For each={data()?.doc.headings ?? []}>
+                                {(heading) => (
+                                    <a
+                                        href={`#${heading.id}`}
+                                        class={`text-xs text-slate-400 hover:text-teal-300 ${
+                                            heading.level === 3 ? 'pl-3' : ''
+                                        }`}
+                                    >
+                                        {heading.text}
+                                    </a>
+                                )}
+                            </For>
+                        </div>
+                    </Show>
+                </aside>
+            </div>
+        </div>
+    );
+};
