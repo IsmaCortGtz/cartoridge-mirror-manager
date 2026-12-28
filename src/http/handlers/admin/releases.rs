@@ -6,6 +6,7 @@ use laravel::validation::ValidRequest;
 use serde_json::{Value, json};
 
 use crate::actions::audit::{self, AuditEntry};
+use crate::actions::mirror_index;
 use crate::actions::packages::{IngestError, IngestOptions, ingest_release};
 use crate::models::{Extension, ExtensionRelease, ExtensionReleasePolicy, Mirror, User};
 use crate::support::mirror_storage;
@@ -97,6 +98,10 @@ pub async fn deprecate(
     })
     .await?;
 
+    if let Some(ext) = Extension::find(release.extension_id).await? {
+        let _ = mirror_index::invalidate_mirror_cache(ext.mirror_id).await;
+    }
+
     Ok(Json(json!({ "release": release })))
 }
 
@@ -120,6 +125,10 @@ pub async fn undeprecate(
     })
     .await?;
 
+    if let Some(ext) = Extension::find(release.extension_id).await? {
+        let _ = mirror_index::invalidate_mirror_cache(ext.mirror_id).await;
+    }
+
     Ok(Json(json!({ "release": release })))
 }
 
@@ -134,8 +143,12 @@ pub async fn destroy(
     let _ = disk.delete(&release.archive_path).await;
 
     let target_id = release.id.to_string();
+    let extension_id = release.extension_id;
     let version = release.version.clone();
     release.delete().await?;
+    if let Some(ext) = Extension::find(extension_id).await? {
+        let _ = mirror_index::invalidate_mirror_cache(ext.mirror_id).await;
+    }
 
     audit::record(AuditEntry {
         actor: Some(&actor),

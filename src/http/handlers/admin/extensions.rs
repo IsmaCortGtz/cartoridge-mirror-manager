@@ -6,6 +6,7 @@ use laravel::validation::{Sometimes, ValidRequest};
 use serde_json::{Value, json};
 
 use crate::actions::audit::{self, AuditEntry};
+use crate::actions::mirror_index;
 use crate::models::{Extension, ExtensionPolicy, ExtensionRelease, Mirror, User};
 use crate::support::mirror_storage;
 
@@ -74,6 +75,8 @@ pub async fn update_extension(
     })
     .await?;
 
+    let _ = mirror_index::invalidate_mirror_cache(extension.mirror_id).await;
+
     Ok(Json(json!({ "extension": extension })))
 }
 
@@ -101,8 +104,10 @@ pub async fn destroy(
     }
 
     let target_id = extension.id.to_string();
+    let mirror_id = extension.mirror_id;
     let ext_slug = extension.extension_id.clone();
     extension.delete().await?;
+    let _ = mirror_index::invalidate_mirror_cache(mirror_id).await;
 
     audit::record(AuditEntry {
         actor: Some(&actor),

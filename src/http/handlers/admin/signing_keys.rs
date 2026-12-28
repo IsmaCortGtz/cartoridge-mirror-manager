@@ -6,6 +6,7 @@ use laravel::validation::{Sometimes, ValidRequest, invalid};
 use serde_json::{Value, json};
 
 use crate::actions::audit::{self, AuditEntry};
+use crate::actions::mirror_index;
 use crate::actions::packages::signing;
 use crate::models::{Mirror, SigningKey, SigningKeyPolicy, User};
 
@@ -110,6 +111,8 @@ pub async fn store(
     })
     .await?;
 
+    let _ = mirror_index::invalidate_mirror_cache(mirror.id).await;
+
     let mut response = Json(json!({
         "signing_key": {
             "id": key.id,
@@ -154,6 +157,8 @@ pub async fn update_key(
     })
     .await?;
 
+    let _ = mirror_index::invalidate_mirror_cache(signing_key.mirror_id).await;
+
     Ok(Json(json!({
         "signing_key": {
             "id": signing_key.id,
@@ -176,8 +181,10 @@ pub async fn destroy(
     actor.authorize(SigningKeyPolicy::delete, &signing_key).await?;
 
     let target_id = signing_key.id.to_string();
+    let mirror_id = signing_key.mirror_id;
     let fingerprint = signing_key.fingerprint.clone();
     signing_key.delete().await?;
+    let _ = mirror_index::invalidate_mirror_cache(mirror_id).await;
 
     audit::record(AuditEntry {
         actor: Some(&actor),

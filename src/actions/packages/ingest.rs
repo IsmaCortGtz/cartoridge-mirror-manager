@@ -6,6 +6,7 @@ use serde_json::json;
 use thiserror::Error;
 
 use crate::actions::audit::{self, AuditEntry};
+use crate::actions::mirror_index;
 use crate::actions::packages::{PackageError, PackageLimits, inspect_zip, signing};
 use crate::models::{Extension, ExtensionRelease, Mirror, SigningKey, User};
 use crate::support::mirror_storage::{self, InvalidMirrorPath};
@@ -201,6 +202,8 @@ pub async fn ingest_release(options: IngestOptions<'_>) -> Result<IngestedReleas
         ip_address: options.ip_address,
     })
     .await?;
+
+    let _ = mirror_index::invalidate_mirror_cache(options.mirror.id).await;
 
     Ok(IngestedRelease {
         extension,

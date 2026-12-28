@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::actions::audit::{self, AuditEntry};
+use crate::actions::mirror_index;
 use crate::models::{Mirror, MirrorAccessMode, MirrorPolicy, User};
 
 #[laravel::input]
@@ -217,6 +218,8 @@ pub async fn update_mirror(
     })
     .await?;
 
+    let _ = mirror_index::invalidate_mirror_cache(mirror.id).await;
+
     let mut body = json!({ "mirror": mirror });
     if let Some(token) = plain_token {
         body["plain_read_token"] = json!(token);
@@ -233,8 +236,10 @@ pub async fn destroy(
     actor.authorize(MirrorPolicy::delete, &mirror).await?;
 
     let target_id = mirror.id.to_string();
+    let mirror_id = mirror.id;
     let slug = mirror.slug.clone();
     mirror.delete().await?;
+    let _ = mirror_index::invalidate_mirror_cache(mirror_id).await;
 
     audit::record(AuditEntry {
         actor: Some(&actor),
