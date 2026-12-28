@@ -34,3 +34,7 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0001/P4.1` | `fcf307a` | `mirror` | Added strict `RepositoryIndex` v1 generator and cache invalidation hooks | `fmt`, `clippy -D warnings` | `done` |
 | `2026-12-28` | `0001/P4.2` | `f742b87` | `mirror` | Added stateless `/mirror` and `/mirror/{slug}` index, download, and asset routes | `fmt`, `clippy -D warnings` | `done` |
 | `2026-12-28` | `0001/P4.4` | `97601bd` | `mirror` | Added `RepositoryIndex` v1 contract, download, token, and cache invalidation tests | `mirror_endpoints` (2/2) | `done` |
+| `2026-12-28` | `0001/P4.4` | `c8c7a23` | `agents` | Marked Phase 4 complete and synced memory/audit log | Full Rust & frontend checks exit 0 | `done` |
+| `2026-12-28` | `0001/P5.1` | `74980dd` | `docs-app` | Added `pulldown-cmark` safe Markdown loader, TOC extractor, and link rewriter | `fmt`, `clippy -D warnings` | `done` |
+| `2026-12-28` | `0001/P5.2` | `71b05eb` | `docs-app` | Added public `/docs` and `/api/docs` routes with Markdown negotiation and tests | `docs_portal` (4/4) | `done` |
+| `2026-12-28` | `0001/P5.3` | `15b87f5` | `ui` | Built SolidJS `/docs` documentation viewer and `@solidjs/router` routes | `types:check`, `npm run check`, `npm run build` | `done` |

@@ -60,3 +60,11 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - `P4.1` & `P4.2` (`f742b87`): Added stateless `/mirror` and `/mirror/{slug}` routes (`src/routes/mirror.rs`, `src/http/handlers/mirror.rs`) with per-mirror constant-time hashed token auth, `.zip` archive streaming with exact `Content-Length`/`ETag`/`X-Content-SHA256`/`Cache-Control`, and `cover`/`icon` asset endpoints.
   - `P4.4` (`97601bd`): Added `tests/mirror_endpoints.rs` (2/2) verifying exact `react-native-extended` key allowlists, SemVer ordering, SHA-256 download parity, asset MIME types, private token auth, and immediate cache invalidation after deprecation.
 - **Next handoff**: Ready to begin Phase 5 (`P5.1`–`P5.3` public `/docs` portal).
+
+## 2026-12-28 — Completed Phase 5 (`P5.1`–`P5.3`)
+- **Plan**: `0001` (`P5.1`–`P5.3` completed; `24/33` steps; status `in_progress`)
+- **Summary**:
+  - `P5.1` (`74980dd`): Added `pulldown-cmark` `0.13` and built `src/actions/docs.rs` reading `docs/*.md` as single source of truth with canonical nav order, XSS-safe raw HTML escaping, heading IDs/TOC extraction, and relative `.md` link rewriting.
+  - `P5.2` (`71b05eb`): Added public `/docs`, `/docs/{slug}`, `/api/docs`, and `/api/docs/{slug}` routes with strict slug allowlisting, `Accept: text/markdown` negotiation, and `tests/docs_portal.rs` (4/4).
+  - `P5.3` (`15b87f5`): Built responsive SolidJS `/docs` viewer (`resources/js/pages/DocsPage.tsx`) with sidebar search, TOC anchors, prev/next links, and `@solidjs/router` integration in `RootApp.tsx`.
+- **Next handoff**: Ready to begin Phase 6 (`P6.1`–`P6.5` SolidJS Admin UI).

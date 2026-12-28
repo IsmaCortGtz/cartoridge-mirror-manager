@@ -1,8 +1,8 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `in_progress` (Phase 4 complete; ready to begin Phase 5)
-- **Progress**: `21/33 steps`
+- **Status**: `in_progress` (Phase 5 complete; ready to begin Phase 6)
+- **Progress**: `24/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 4 (`P4.1`–`P4.4`) is complete (`21/33` steps). Stateless `/mirror` and `/mirror/{slug}` routes emit strict `RepositoryIndex` v1 JSON verified against `react-native-extended` key allowlists, serve SHA-256-matched `.zip` archives and `cover`/`icon` assets, enforce per-mirror token auth, and invalidate cached indexes on admin mutations. Ready to begin Phase 5 (`P5.1`–`P5.3` public `/docs` portal).
+- **Current handoff note**: Phase 5 (`P5.1`–`P5.3`) is complete (`24/33` steps). Public `/docs`, `/docs/{slug}`, and `/api/docs/*` serve live `docs/*.md` guides with safe HTML rendering, heading TOC, relative `.md` link rewriting, `Accept: text/markdown` negotiation, and a responsive SolidJS viewer. Ready to begin Phase 6 (`P6.1`–`P6.5` SolidJS Admin UI).
 
 ## Plan Decisions
 
@@ -123,11 +123,11 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 5 — In-App Human Documentation Portal (`/docs`) (3 steps)
 
-- [ ] `P5.1`: Build backend Markdown docs service (`src/actions/docs.rs`) reading `docs/*.md` as single source of truth, extracting titles/nav order/headings/TOC, rendering sanitized HTML, and supporting `Accept: text/markdown` publicly without authentication.
+- [x] `P5.1`: Build backend Markdown docs service (`src/actions/docs.rs`) reading `docs/*.md` as single source of truth, extracting titles/nav order/headings/TOC, rendering sanitized HTML, and supporting `Accept: text/markdown` publicly without authentication.
   - **Verification criteria**: Unit tests verify all guides under `docs/` parse cleanly with safe HTML escaping.
-- [ ] `P5.2`: Register `/docs`, `/docs/{slug}`, and `/api/docs` routes with strict slug allowlisting (zero path traversal) and caching.
+- [x] `P5.2`: Register `/docs`, `/docs/{slug}`, and `/api/docs` routes with strict slug allowlisting (zero path traversal) and caching.
   - **Verification criteria**: Feature tests confirm valid slugs return `200`, traversal attempts (`../`) return `404`, and `Accept: text/markdown` returns raw Markdown.
-- [ ] `P5.3`: Build SolidJS `/docs` documentation viewer (sidebar navigation, TOC, search filter, code blocks, alerts, responsive drawer) and feature tests covering all guides.
+- [x] `P5.3`: Build SolidJS `/docs` documentation viewer (sidebar navigation, TOC, search filter, code blocks, alerts, responsive drawer) and feature tests covering all guides.
   - **Verification criteria**: `npm run types:check`, `npm run check`, `npm run build`, and `cargo test` exit 0.
 
 ---

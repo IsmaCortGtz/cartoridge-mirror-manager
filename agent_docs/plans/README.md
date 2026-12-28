@@ -6,7 +6,7 @@ Master registry for all action plans. Multiple plans may coexist (`active`, `in_
 
 | ID | Plan | Status | Progress | Blockers | Scope | Description |
 | --- | --- | --- | --- | --- | --- | --- |
-| `0001` | [CartoRidge Mirror Manager MVP](./0001-mirror-manager-mvp.md) | `in_progress` | `21/33` | None | Full MVP | Phases 0–7: environment, SQLite, username+TOTP 2FA, `.zip` ingestion & signing, multi-mirror `/mirror`, public `/docs`, SolidJS UI, QA |
+| `0001` | [CartoRidge Mirror Manager MVP](./0001-mirror-manager-mvp.md) | `in_progress` | `24/33` | None | Full MVP | Phases 0–7: environment, SQLite, username+TOTP 2FA, `.zip` ingestion & signing, multi-mirror `/mirror`, public `/docs`, SolidJS UI, QA |
 
 ## Managing Multiple Plans
 
