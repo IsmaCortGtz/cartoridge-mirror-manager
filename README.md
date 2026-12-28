@@ -12,15 +12,15 @@
 [![SQLite](https://img.shields.io/badge/SQLite-WAL%20mode-0EA5E9.svg?style=flat-square&logo=sqlite)](https://www.sqlite.org/)
 [![2FA](https://img.shields.io/badge/2FA-TOTP%20Mandatory-14B8A6.svg?style=flat-square)](./docs/authentication-and-2fa.md)
 [![Mirror Protocol](https://img.shields.io/badge/mirror-rnx%20index%20v1-6366F1.svg?style=flat-square)](./docs/mirror-protocol.md)
-[![License](https://img.shields.io/badge/license-MIT%20(pending%20Q--001)-64748B.svg?style=flat-square)](./LICENSE.md)
-[![Status](https://img.shields.io/badge/status-Phase%200%20Complete-F59E0B.svg?style=flat-square)](./agent_docs/plans/0001-mirror-manager-mvp.md)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](./LICENSE)
+[![Status](https://img.shields.io/badge/status-Phase%200%20Complete%20(4%2F33)-22C55E.svg?style=flat-square)](./agent_docs/plans/0001-mirror-manager-mvp.md)
 
 [Features](#features) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license)
 
 </div>
 
 > [!NOTE]
-> Environment setup, governance, and documentation are complete (`Plan 0001 / Phase 0`). Feature implementation is paused pending answers to `Q-001`–`Q-006` in [`agent_docs/memory/open_questions.md`](./agent_docs/memory/open_questions.md).
+> Phase 0 (environment, governance, docs, and architectural decisions) is complete (`4/33` steps). Ready to begin Phase 1 in [`agent_docs/plans/0001-mirror-manager-mvp.md`](./agent_docs/plans/0001-mirror-manager-mvp.md).
 
 ## Features
 
@@ -77,4 +77,4 @@ npm run types:check && npm run check && npm run build
 
 ## License
 
-Currently ships with the starter [MIT License](./LICENSE.md) pending confirmation of [`Q-001`](./agent_docs/memory/open_questions.md) (keeping `MIT` vs switching to `GPL-3.0-only` to match CartoRidge).
+CartoRidge Mirror Manager is free software licensed under the **GNU General Public License v3.0** (`GPL-3.0-only`). See [LICENSE](./LICENSE) for the full text.
