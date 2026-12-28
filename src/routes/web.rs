@@ -3,13 +3,17 @@ use laravel::http::NoContent;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, two_factor, welcome};
+use crate::http::handlers::{admin, auth, docs, two_factor, welcome};
 use crate::http::middleware::{require_active_user, require_two_factor_enrolled};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.get("/csrf-cookie", async || NoContent);
     route.get("/two-factor-challenge", welcome::two_factor_challenge);
+    route.get("/docs", docs::page_index);
+    route.get("/docs/{slug}", docs::page_show);
+    route.get("/api/docs", docs::api_index);
+    route.get("/api/docs/{slug}", docs::api_show);
 
     route.prefix("/api/auth").group(|route| {
         route.post("/login", auth::login);
