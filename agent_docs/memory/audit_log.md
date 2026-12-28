@@ -1,0 +1,10 @@
+# Change Audit Log
+
+Commit-level audit trail linking changes to plans, steps, verification results, and authorization status. Keep newest entries at the bottom.
+
+| Date | Plan / Step | Commit | Scope | Summary | Verification | Status / Auth |
+| --- | --- | --- | --- | --- | --- | --- |
+| `2026-12-28` | `0001/P0.1` | `9ccab24` | `repo` | Initialized Git repo on `main` with unmodified Laravel for Rust starter | `git status` clean; `.env` ignored | `done` |
+| `2026-12-28` | `0001/P0.1` | `9e6a428` | `db` | Switched to `database-sqlite` (WAL + `:memory:` tests), added strict session defaults, updated `.env.example` and CI | `cargo fmt --check`, `clippy -D warnings`, `cargo test` (3/3) | `done` |
+| `2026-12-28` | `0001/P0.2` | `e14239f` | `ui` | Switched frontend from React/Inertia to SolidJS v1 LTS + TypeScript + `stateful_api()` + MiniJinja root view | `types:check`, `npm run check`, `npm run build`, `cargo test` (3/3) | `done` |
+| `2026-12-28` | `0001/P0.3` | `9786f94` | `agents` | Added HumanLayer-aligned `AGENTS.md` (55 lines) and core `agent_docs/` specs | `wc -l AGENTS.md` = 55 | `done` |

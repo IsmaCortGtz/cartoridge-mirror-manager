@@ -1,0 +1,64 @@
+# Plans Index
+
+Master registry for all action plans. Multiple plans may coexist (`active`, `in_progress`, `paused`, `done`, `archived`). Never delete completed or superseded plans—preserve them for audit and historical traceability.
+
+## Registered Plans
+
+| ID | Plan | Status | Progress | Blockers | Scope | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0001` | [CartoRidge Mirror Manager MVP](./0001-mirror-manager-mvp.md) | `blocked` | `3/32` | `Q-001`–`Q-006` | Full MVP | Phases 0–7: environment, SQLite, username+TOTP 2FA, `.zip` ingestion, `/mirror`, `/docs`, SolidJS UI, QA |
+
+## Managing Multiple Plans
+
+1. Assign the next sequential 4-digit ID (`0002`, `0003`, ...).
+2. Create `agent_docs/plans/NNNN-<slug>.md` using the template below (English only).
+3. Register the plan in the table above.
+4. Keep **plan-local memory and decisions** inside each plan file; promote repository-wide rules to `agent_docs/memory/decisions.md`.
+5. Track the primary active plan (and any parallel active plans) in `agent_docs/memory/state.md`.
+6. Follow `agent_docs/planning_protocol.md` for step statuses, blockers, verifications, and audit logging.
+
+---
+
+## Plan Template
+
+```markdown
+# Plan NNNN — <Title>
+
+- **ID**: `NNNN`
+- **Status**: `pending` | `in_progress` | `blocked` | `awaiting_verification` | `done` | `archived`
+- **Progress**: `0/X steps`
+- **Last updated**: `YYYY-MM-DD`
+- **Related ADRs**: `ADR-XXX`
+- **Open questions / blockers**: None
+
+## Objective
+<Concise 2–4 line statement of scope and exit criteria.>
+
+## Plan Memory
+- **Key context & assumptions**: <Assumptions specific to this plan>
+- **Constraints**: <Hard boundaries, compatibility contracts, non-goals>
+- **Current handoff note**: <What the next session should know first>
+
+## Plan Decisions
+| ID | Date | Status | Decision | Rationale |
+| --- | --- | --- | --- | --- |
+| `PD-NNNN-01` | `YYYY-MM-DD` | `Accepted` | <Decision> | <Why> |
+
+## Blockers & Pending Authorizations
+| Ref | Type | Blocks | Status | Summary |
+| --- | --- | --- | --- | --- |
+| `Q-NNN` | `decision` / `authorization` | `NNNN/PX.Y` | `open` | <Question> |
+
+## Pending Verifications
+- [ ] <Verification item or manual/E2E sign-off required>
+
+## Status Legend
+`[ ]` `pending` · `[~]` `in_progress` · `[x]` `done` · `[!]` `blocked` · `[?]` `awaiting_verification` · `[-]` `skipped`
+
+## Phase 0 — <Name>
+- [ ] `P0.1`: <Atomic, verifiable step>
+  - **Verification criteria**: <Concrete command or check>
+
+## Change Audit Reference
+See `agent_docs/memory/audit_log.md` filtered by plan ID `NNNN`.
+```
