@@ -16,5 +16,6 @@
 /public/build
 /public/hot
 /storage/framework/sessions/
+/storage/logs/*.log
 /target
 Thumbs.db

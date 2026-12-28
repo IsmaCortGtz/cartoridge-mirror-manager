@@ -4,11 +4,14 @@ use laravel::config::{self, Env};
 #[config::section]
 fn database(env: &Env) -> Database {
     let mut database = Database::from_env(env);
+    database.default = env.get("DB_CONNECTION").unwrap_or_else(|| "sqlite".to_owned());
 
     database
         .add_connection(
-            "postgres",
-            ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
+            "sqlite",
+            ConnectionConfig::new(
+                "sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal&busy_timeout=5000",
+            ),
         )
         .apply_env(env);
 
