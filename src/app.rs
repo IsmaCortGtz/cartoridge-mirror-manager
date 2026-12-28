@@ -1,6 +1,7 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, model};
 
+use crate::http::middleware::security_headers;
 use crate::models::User;
 use crate::routes;
 
@@ -21,6 +22,7 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            middleware.append(security_headers);
             middleware.stateful_api();
         })
 }
