@@ -24,3 +24,12 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - Resolved `Q-001`–`Q-006` in `open_questions.md` and recorded `ADR-009`–`ADR-013` in `decisions.md`: `GPL-3.0-only`, configurable multi-mirror/channels with per-mirror access control, CLI admin bootstrap (`laravel admin:create`) with zero signup & `admin`/`maintainer` roles, dual Ed25519 verification + optional server-side keygen/signing (encrypted private key at rest), public `/docs`, and keeping `npm` + `vite-plus`.
   - Updated `architecture.md`, `mirror_protocol.md`, `plans/0001-mirror-manager-mvp.md`, `plans/README.md`, `state.md`, and `audit_log.md`. Unblocked `P1.1`, `P1.2`, `P2.1`, `P3.1`, `P4.1`, and `P5.1`.
 - **Next handoff**: Ready to begin `0001/P1.1` and `0001/P1.2`.
+
+## 2026-12-28 — Completed Phase 1 (`P1.1`–`P1.4`)
+- **Plan**: `0001` (`P1.1`–`P1.4` completed; `8/33` steps; status `in_progress`)
+- **Summary**:
+  - `P1.1` (`3cfbe0c`): Replaced `users` migration and `User` model for username-only auth (`#[auth(username)]`, `UserRole::{Admin, Maintainer}`, `two_factor`, `must_change_password`, `disabled_at`, zero email/phone), `UserPolicy`, `UserFactory`, cleaned starter seeder, marked temporary `two_factor_challenge` on `welcome::show`, and added `tests/users_model.rs` (3/3).
+  - `P1.2` (`4d20a02`): Created 5 migrations (`mirrors`, `extensions`, `extension_releases`, `signing_keys`, `audit_events`) and 5 models with policies, factories, encrypted `SigningKey.encrypted_private_key`, hidden `Mirror.read_token_hash`, and `tests/domain_models.rs` (4/4).
+  - `P1.3` (`3891ac1`): Added `src/config/filesystems.rs` configuring the `mirror` local disk (`MIRROR_STORAGE_ROOT`), `src/support/mirror_storage.rs` traversal-safe path helpers, and `tests/mirror_storage.rs` (3/3).
+  - `P1.4` (`2c1aa2d`): Added `src/actions/audit.rs` (`AuditEntry`, `record`) and `tests/audit_action.rs` (2/2).
+- **Next handoff**: Ready to begin Phase 2 (`P2.1` `laravel admin:create`, `P2.2` strict cookie auth endpoints).

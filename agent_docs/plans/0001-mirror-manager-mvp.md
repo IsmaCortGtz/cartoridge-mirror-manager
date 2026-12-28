@@ -1,8 +1,8 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `in_progress` (Phase 0 complete; ready to begin Phase 1)
-- **Progress**: `4/33 steps`
+- **Status**: `in_progress` (Phase 1 complete; ready to begin Phase 2)
+- **Progress**: `8/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 0 (`P0.1`–`P0.4`) is complete and all `Q-001`–`Q-006` blockers are resolved. Ready to begin Phase 1 (`P1.1` username-only `User` model & migration, `P1.2` mirror/extension/release/key/audit schema).
+- **Current handoff note**: Phase 1 (`P1.1`–`P1.4`) is complete (`8/33` steps). Note: `#[laravel::auth::page(two_factor_challenge)]` is temporarily placed on `welcome::show` to satisfy `laravel-rust` boot validation until Phase 2 `P2.3` registers the dedicated `/two-factor-challenge` route. Ready to begin Phase 2 (`P2.1` `laravel admin:create`, `P2.2` strict cookie auth endpoints).
 
 ## Plan Decisions
 
@@ -69,13 +69,13 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 1 — Database Schema, Models & Storage Disks (4 steps)
 
-- [ ] `P1.1`: Replace starter `users` migration & `User` model for username-only auth (`#[auth(username)]`, `role`, `two_factor`, `must_change_password`, `disabled_at`, zero email/phone columns) with `UserPolicy` and `UserFactory`.
+- [x] `P1.1`: Replace starter `users` migration & `User` model for username-only auth (`#[auth(username)]`, `role`, `two_factor`, `must_change_password`, `disabled_at`, zero email/phone columns) with `UserPolicy` and `UserFactory`.
   - **Verification criteria**: `cargo test` verifies migration, username auth lookup, `#[serde(skip)]` secret fields, and policy checks.
-- [ ] `P1.2`: Create migrations & models (`Mirror`, `Extension`, `ExtensionRelease`, `SigningKey`, `AuditEvent`) with SQLite indexes, foreign keys, policies, and factories (including `is_default`, `access_mode`, hashed read token on `mirrors`, and nullable `encrypted_private_key` on `signing_keys`).
+- [x] `P1.2`: Create migrations & models (`Mirror`, `Extension`, `ExtensionRelease`, `SigningKey`, `AuditEvent`) with SQLite indexes, foreign keys, policies, and factories (including `is_default`, `access_mode`, hashed read token on `mirrors`, and nullable `encrypted_private_key` on `signing_keys`).
   - **Verification criteria**: Migrations run cleanly on fresh SQLite and in-memory test DB; model tests pass.
-- [ ] `P1.3`: Configure dedicated Laravel Storage `mirror` disk in `src/config/filesystems.rs` for `.zip` archives and extracted icons/covers with traversal-safe path helpers.
+- [x] `P1.3`: Configure dedicated Laravel Storage `mirror` disk in `src/config/filesystems.rs` for `.zip` archives and extracted icons/covers with traversal-safe path helpers.
   - **Verification criteria**: Storage tests confirm writes/reads stay confined to the configured disk and reject `..` / absolute paths.
-- [ ] `P1.4`: Implement `AuditEvent` recording action (`src/actions/audit.rs`) for security, user, key, mirror, and release mutations.
+- [x] `P1.4`: Implement `AuditEvent` recording action (`src/actions/audit.rs`) for security, user, key, mirror, and release mutations.
   - **Verification criteria**: Feature/unit tests verify persisted audit records capture actor, action, target, IP, and timestamp.
 
 ---
