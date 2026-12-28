@@ -1,8 +1,8 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `in_progress` (Phase 1 complete; ready to begin Phase 2)
-- **Progress**: `8/33 steps`
+- **Status**: `in_progress` (Phase 2 complete; ready to begin Phase 3)
+- **Progress**: `13/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 1 (`P1.1`–`P1.4`) is complete (`8/33` steps). Note: `#[laravel::auth::page(two_factor_challenge)]` is temporarily placed on `welcome::show` to satisfy `laravel-rust` boot validation until Phase 2 `P2.3` registers the dedicated `/two-factor-challenge` route. Ready to begin Phase 2 (`P2.1` `laravel admin:create`, `P2.2` strict cookie auth endpoints).
+- **Current handoff note**: Phase 2 (`P2.1`–`P2.5`) is complete (`13/33` steps). Dedicated `#[laravel::auth::page(two_factor_challenge)]` is now on `welcome::two_factor_challenge` (`/two-factor-challenge`), and all `/api/auth/*` and `/api/admin/users*` endpoints run under the `web` session stack with strict cookies and mandatory TOTP 2FA enforcement. Ready to begin Phase 3 (`P3.1` `.zip` inspector & Ed25519 signing).
 
 ## Plan Decisions
 
@@ -82,15 +82,15 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 2 — Strict Cookie Auth, Mandatory Google Authenticator 2FA & User Management (5 steps)
 
-- [ ] `P2.1`: Implement `laravel admin:create` CLI command to bootstrap the initial super-admin account (username + hashed password, zero email/phone) and confirm zero public signup routes.
+- [x] `P2.1`: Implement `laravel admin:create` CLI command to bootstrap the initial super-admin account (username + hashed password, zero email/phone) and confirm zero public signup routes.
   - **Verification criteria**: Command test creates an admin user, rejects duplicate usernames, and route list shows no public registration route.
-- [ ] `P2.2`: Implement cookie-authenticated login (`POST /api/auth/login`), logout (`POST /api/auth/logout`), current-session (`GET /api/auth/me`), CSRF cookie endpoint (`GET /csrf-cookie`), and password confirmation (`POST /api/auth/confirm-password`) with strict cookies and throttling.
+- [x] `P2.2`: Implement cookie-authenticated login (`POST /api/auth/login`), logout (`POST /api/auth/logout`), current-session (`GET /api/auth/me`), CSRF cookie endpoint (`GET /csrf-cookie`), and password confirmation (`POST /api/auth/confirm-password`) with strict cookies and throttling.
   - **Verification criteria**: Feature tests verify login, session regeneration, logout invalidation, `SameSite=Strict`, `HttpOnly`, and 5/min throttling.
-- [ ] `P2.3`: Implement mandatory Google Authenticator TOTP 2FA lifecycle (challenge, setup QR SVG + manual secret, confirmation + 8 recovery codes, regeneration) and `RequireTwoFactorEnrolled` middleware blocking `/api/admin/*` until enrolled.
+- [x] `P2.3`: Implement mandatory Google Authenticator TOTP 2FA lifecycle (challenge, setup QR SVG + manual secret, confirmation + 8 recovery codes, regeneration) and `RequireTwoFactorEnrolled` middleware blocking `/api/admin/*` until enrolled.
   - **Verification criteria**: Feature tests verify un-enrolled users get blocked from admin routes, enrolled users must pass TOTP challenge, and recovery codes burn once.
-- [ ] `P2.4`: Implement admin User Management API (`/api/admin/users` CRUD, disable/enable, password reset, admin-forced 2FA reset guarded by `RequirePassword`, self-lockout protection, audit events).
+- [x] `P2.4`: Implement admin User Management API (`/api/admin/users` CRUD, disable/enable, password reset, admin-forced 2FA reset guarded by `RequirePassword`, self-lockout protection, audit events).
   - **Verification criteria**: Feature tests confirm RBAC (`403` for non-admin), self-disable/delete guard, and forced 2FA reset audit trail.
-- [ ] `P2.5`: Add strict security response headers middleware (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`) and strict-cookie/2FA regression tests.
+- [x] `P2.5`: Add strict security response headers middleware (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`) and strict-cookie/2FA regression tests.
   - **Verification criteria**: Feature tests assert every security header on web and API responses.
 
 ---

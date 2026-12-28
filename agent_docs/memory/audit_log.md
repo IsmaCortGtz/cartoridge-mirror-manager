@@ -19,3 +19,9 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0001/P1.2` | `4d20a02` | `db` | Added `mirrors`, `extensions`, `extension_releases`, `signing_keys`, `audit_events` migrations/models/policies/factories | `fmt`, `clippy -D warnings`, `domain_models` (4/4) | `done` |
 | `2026-12-28` | `0001/P1.3` | `3891ac1` | `storage` | Configured `mirror` Laravel Storage disk and traversal-safe path helpers | `fmt`, `clippy -D warnings`, `mirror_storage` (3/3) | `done` |
 | `2026-12-28` | `0001/P1.4` | `2c1aa2d` | `core` | Added `actions::audit::record` helper and tests | `fmt`, `clippy -D warnings`, `audit_action` (2/2) | `done` |
+| `2026-12-28` | `0001/P1.4` | `b1f7f24` | `agents` | Marked Phase 1 complete and synced memory/audit log | Full Rust & frontend checks exit 0 | `done` |
+| `2026-12-28` | `0001/P2.1` | `d2f1e92` | `auth` | Added `laravel admin:create` CLI bootstrap command and tests | `fmt`, `clippy -D warnings`, `admin_create_command` (2/2) | `done` |
+| `2026-12-28` | `0001/P2.2` | `b551aad` | `auth` | Added `/csrf-cookie`, `/two-factor-challenge`, and strict cookie `/api/auth/*` endpoints | `fmt`, `clippy -D warnings`, `auth_session` (4/4) | `done` |
+| `2026-12-28` | `0001/P2.3` | `6eb059d` | `2fa` | Added TOTP 2FA lifecycle endpoints and `require_active_user`/`require_two_factor_enrolled` middleware | `fmt`, `clippy -D warnings`, `two_factor_auth` (3/3) | `done` |
+| `2026-12-28` | `0001/P2.4` | `a15d870` | `users` | Added `/api/admin/users*` management API with RBAC, self-lockout, last-admin guard, and 2FA reset | `fmt`, `clippy -D warnings`, `admin_users_api` (2/2) | `done` |
+| `2026-12-28` | `0001/P2.5` | `8b2fc79` | `core` | Added global `security_headers` middleware and regression test | `fmt`, `clippy -D warnings`, `security_headers` (1/1) | `done` |

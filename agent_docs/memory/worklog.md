@@ -33,3 +33,13 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - `P1.3` (`3891ac1`): Added `src/config/filesystems.rs` configuring the `mirror` local disk (`MIRROR_STORAGE_ROOT`), `src/support/mirror_storage.rs` traversal-safe path helpers, and `tests/mirror_storage.rs` (3/3).
   - `P1.4` (`2c1aa2d`): Added `src/actions/audit.rs` (`AuditEntry`, `record`) and `tests/audit_action.rs` (2/2).
 - **Next handoff**: Ready to begin Phase 2 (`P2.1` `laravel admin:create`, `P2.2` strict cookie auth endpoints).
+
+## 2026-12-28 — Completed Phase 2 (`P2.1`–`P2.5`)
+- **Plan**: `0001` (`P2.1`–`P2.5` completed; `13/33` steps; status `in_progress`)
+- **Summary**:
+  - `P2.1` (`d2f1e92`): Added `laravel admin:create` CLI command (`src/console/admin_create.rs`) with lowercase normalization, validation, duplicate rejection, and audit event logging (`tests/admin_create_command.rs`, 2/2).
+  - `P2.2` (`b551aad`): Added `/csrf-cookie`, dedicated `/two-factor-challenge` SPA marker, and session-backed auth endpoints under `/api/auth/*` (`src/http/handlers/auth.rs`, `tests/auth_session.rs`, 4/4).
+  - `P2.3` (`6eb059d`): Added mandatory Google Authenticator TOTP 2FA lifecycle (`src/http/handlers/two_factor.rs`), `require_active_user` and `require_two_factor_enrolled` middleware (`src/http/middleware/auth_guards.rs`), and `tests/two_factor_auth.rs` (3/3).
+  - `P2.4` (`a15d870`): Added admin user management API (`/api/admin/users*` in `src/http/handlers/admin/users.rs`) with RBAC, self-lockout and last-admin guards, `RequirePassword` on destructive/reset endpoints, and `tests/admin_users_api.rs` (2/2).
+  - `P2.5` (`8b2fc79`): Added global `security_headers` middleware (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Content-Security-Policy`) and `tests/security_headers.rs` (1/1).
+- **Next handoff**: Ready to begin Phase 3 (`P3.1` `.zip` inspector & Ed25519 signing).
