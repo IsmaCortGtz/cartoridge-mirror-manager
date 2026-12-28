@@ -56,8 +56,11 @@ pub fn routes(route: &mut Router) {
 
             route.get("/extensions/{extension}/releases", admin::releases::index);
             route.post("/mirrors/{mirror}/releases", admin::releases::store);
-            route.post("/releases/{release}/deprecate", admin::releases::deprecate);
-            route.post("/releases/{release}/undeprecate", admin::releases::undeprecate);
+            route.post("/releases/{extension_release}/deprecate", admin::releases::deprecate);
+            route.post(
+                "/releases/{extension_release}/undeprecate",
+                admin::releases::undeprecate,
+            );
 
             route.get("/mirrors/{mirror}/signing-keys", admin::signing_keys::index);
             route.post("/mirrors/{mirror}/signing-keys", admin::signing_keys::store);
@@ -69,7 +72,7 @@ pub fn routes(route: &mut Router) {
                 route.delete("/users/{user}", admin::users::destroy);
                 route.delete("/mirrors/{mirror}", admin::mirrors::destroy);
                 route.delete("/extensions/{extension}", admin::extensions::destroy);
-                route.delete("/releases/{release}", admin::releases::destroy);
+                route.delete("/releases/{extension_release}", admin::releases::destroy);
                 route.delete("/signing-keys/{signing_key}", admin::signing_keys::destroy);
             });
         });
