@@ -67,3 +67,43 @@ Global repository decisions. Do not contradict an `Accepted` ADR without explici
 - **Decision**: Keep root `AGENTS.md` concise (< 60 lines) with conditional `<important if="...">` cues, pointing to `agent_docs/` for specs, multi-plan files (each carrying its own memory, decisions, blockers, and verifications), global ADRs, open questions, worklog, and commit audit log.
 - **Reason**: Maximizes instruction adherence across agent sessions while maintaining full traceability across multiple plans.
 - **Consequences**: Every session follows Cold-Start -> Execute -> Verify -> Audit -> Handoff (`agent_docs/planning_protocol.md`).
+
+## ADR-009: GNU GPL v3.0 licensing (`GPL-3.0-only`)
+- **Date**: `2026-12-28`
+- **Plan**: `0001`
+- **Status**: `Accepted`
+- **Decision**: License CartoRidge Mirror Manager under **`GPL-3.0-only`** matching `../CartoRidge`.
+- **Reason**: Keeps licensing consistent across the CartoRidge ecosystem (`Q-001`).
+- **Consequences**: Replaced starter MIT `LICENSE.md` with verbatim GPL-3.0 `LICENSE` and set `GPL-3.0-only` in `Cargo.toml` and `package.json`.
+
+## ADR-010: Configurable multi-mirror topology and per-mirror access control
+- **Date**: `2026-12-28`
+- **Plan**: `0001`
+- **Status**: `Accepted`
+- **Decision**: Support multiple configurable mirrors/channels (`/mirror/{slug}/repository.json`) with a configurable default mirror served at `/mirror/repository.json`. Each mirror configures its own access mode (public read-only by default, or private requiring a hashed read token). Keep mirror and app settings broadly configurable using sensible defaults and clean, uncluttered UI/UX.
+- **Reason**: Confirmed in `Q-002` and `Q-003`.
+- **Consequences**: Phase 1 adds `mirrors` with `slug`, `is_default`, `access_mode`, and hashed token fields; Phase 4 routes both default and slugged mirror endpoints.
+
+## ADR-011: CLI admin bootstrap, zero public signup, and role separation
+- **Date**: `2026-12-28`
+- **Plan**: `0001`
+- **Status**: `Accepted`
+- **Decision**: Bootstrap the initial administrator via CLI (`laravel admin:create`), disallow public registration routes, support `admin` and `maintainer` roles, require password change on admin-created accounts, and enforce mandatory Google Authenticator TOTP 2FA enrollment on first login.
+- **Reason**: Confirmed in `Q-004`.
+- **Consequences**: Phase 1 adds `role`, `must_change_password`, and `disabled_at` on `users`; Phase 2 builds `laravel admin:create` and enforces `RequireTwoFactorEnrolled`.
+
+## ADR-012: Dual Ed25519 verification and encrypted server-side signing
+- **Date**: `2026-12-28`
+- **Plan**: `0001`
+- **Status**: `Accepted`
+- **Decision**: Support both verifying pre-signed `.zip` archives (`manifest.sig`) and optional server-side Ed25519 signing. When creating/uploading a new package with server-side signing enabled, securely generate an Ed25519 keypair, store the private key encrypted at rest using Laravel's `APP_KEY` (`Encrypted<T>`), never serialize private keys in API responses, and publish the public key in `repository.json` `publicKeys`.
+- **Reason**: Confirmed in `Q-005`.
+- **Consequences**: `signing_keys` includes a nullable encrypted private key column (`encrypted_private_key`) alongside public key metadata and fingerprint; rotation/backup docs must emphasize protecting `APP_KEY`.
+
+## ADR-013: Public `/docs` portal and `npm` + `vite-plus` toolchain
+- **Date**: `2026-12-28`
+- **Plan**: `0001`
+- **Status**: `Accepted`
+- **Decision**: Serve `/docs` and `/docs/{slug}` publicly without authentication (matching the open-source repository), and keep `npm` + `vite-plus` as the frontend package manager and checker.
+- **Reason**: Confirmed in `Q-006`.
+- **Consequences**: Phase 5 mounts `/docs` outside auth middleware with strict slug allowlisting; CI and scripts continue using `npm`.

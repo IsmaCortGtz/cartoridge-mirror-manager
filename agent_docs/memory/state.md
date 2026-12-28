@@ -3,16 +3,15 @@
 Compact cold-start snapshot for session starts and handoffs. Update at the start and end of every session.
 
 - **Last updated**: `2026-12-28`
-- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`blocked`, `3/33` steps)
+- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`in_progress`, `4/33` steps)
 - **Secondary active plans**: None
-- **Current phase**: `Phase 0 — Environment, Governance & Documentation Foundation` (`P0.1`–`P0.3` done, `P0.4` blocked)
+- **Current phase**: `Phase 0 complete — Ready for Phase 1 (Database Schema, Models & Storage Disks)`
 - **In progress (`in_progress`)**: None
-- **Blockers / open questions**: `Q-001`, `Q-002`, `Q-003`, `Q-004`, `Q-005`, `Q-006` (see [`open_questions.md`](./open_questions.md))
+- **Blockers / open questions**: None (`Q-001`–`Q-006` resolved `2026-12-28`; see [`open_questions.md`](./open_questions.md))
 
 ## Recommended Next Actions
 
-1. Review and answer `Q-001`–`Q-006` in `agent_docs/memory/open_questions.md`.
-2. Resolve `0001/P0.4` (apply license/tooling decisions if changed) and unblock Phase 1 (`P1.1` username-only `User` model & migration, `P1.2` mirror/extension/release/key/audit schema).
+1. Begin Phase 1 with `0001/P1.1` (username-only `User` migration, model, `UserPolicy`, `UserFactory`) and `0001/P1.2` (`Mirror`, `Extension`, `ExtensionRelease`, `SigningKey`, `AuditEvent` schema & models).
 
 ## Verified Local Toolchain (`2026-12-28`)
 

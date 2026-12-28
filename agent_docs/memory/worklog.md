@@ -16,3 +16,11 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
 - **Verification**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (`3/3` passing), `npm run types:check`, `npm run check`, `npm run build`, and `wc -l AGENTS.md` (`55`) all passed.
 - **Git state**: Branch `main` with atomic Conventional Commits `9ccab24` through `8e8e69a` plus this final audit sync.
 - **Next handoff**: Stop before Phase 1 and ask the user to confirm `Q-001`–`Q-006`.
+
+## 2026-12-28 — Resolved `Q-001`–`Q-006`, Switched to GPL-3.0-only & Unblocked Phase 1
+- **Plan**: `0001` (`P0.4` completed; `4/33` steps; status `in_progress`)
+- **Summary**:
+  - Switched license from starter `MIT` (`LICENSE.md`) to verbatim `GPL-3.0-only` (`LICENSE`), updated `Cargo.toml`, `package.json`, and `README.md` (`252e74a`).
+  - Resolved `Q-001`–`Q-006` in `open_questions.md` and recorded `ADR-009`–`ADR-013` in `decisions.md`: `GPL-3.0-only`, configurable multi-mirror/channels with per-mirror access control, CLI admin bootstrap (`laravel admin:create`) with zero signup & `admin`/`maintainer` roles, dual Ed25519 verification + optional server-side keygen/signing (encrypted private key at rest), public `/docs`, and keeping `npm` + `vite-plus`.
+  - Updated `architecture.md`, `mirror_protocol.md`, `plans/0001-mirror-manager-mvp.md`, `plans/README.md`, `state.md`, and `audit_log.md`. Unblocked `P1.1`, `P1.2`, `P2.1`, `P3.1`, `P4.1`, and `P5.1`.
+- **Next handoff**: Ready to begin `0001/P1.1` and `0001/P1.2`.

@@ -41,10 +41,10 @@ Configured in `src/config/database.rs` with `mode=rwc`, `journal_mode=wal`, `syn
 Planned domain tables (Phases 1–3):
 - Framework tables: `sessions`, `cache`, `cache_locks`, `jobs`, `failed_jobs`
 - `users`: username-only auth (`username`, `display_name`, `role`, `password`, `remember_token`, `two_factor`, `must_change_password`, `disabled_at`, timestamps) — **zero email or phone columns**
-- `mirrors`: repository metadata (`id`, `slug`, `name`, `description`, `public_url`, `access_mode`, optional hashed read token, timestamps)
+- `mirrors`: repository metadata (`id`, `slug`, `name`, `description`, `public_url`, `is_default`, `access_mode`, optional hashed read token, timestamps)
 - `extensions`: extension catalog entry (`id`, `mirror_id`, `extension_id`, `name`, `author`, `description`, `license`, `keywords_json`, `cover_path`, `icon_path`, `metadata_json`, timestamps)
 - `extension_releases`: versioned `.zip` releases (`id`, `extension_id`, `version`, `archive_path`, `sha256`, `size`, `required_library_version`, `required_app_version`, `platforms_json`, `permissions_json`, `signed`, `signer_fingerprint`, `changelog`, `deprecated`, `published_at`, timestamps)
-- `signing_keys`: trusted Ed25519 public keys (`id`, `mirror_id`, `label`, `public_key`, `fingerprint`, `enabled`, timestamps)
+- `signing_keys`: Ed25519 keys (`id`, `mirror_id`, `extension_id` nullable, `label`, `public_key`, `encrypted_private_key` nullable encrypted at rest with `APP_KEY`, `fingerprint`, `enabled`, timestamps)
 - `audit_events`: immutable admin/security event trail (`id`, `actor_user_id`, `action`, `target_type`, `target_id`, `metadata_json`, `ip_address`, `created_at`)
 
 ### Laravel Storage

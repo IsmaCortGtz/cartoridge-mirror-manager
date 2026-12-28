@@ -1,11 +1,11 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `blocked` (awaiting user resolution of `Q-001`–`Q-006` before Phase 1)
-- **Progress**: `3/33 steps`
+- **Status**: `in_progress` (Phase 0 complete; ready to begin Phase 1)
+- **Progress**: `4/33 steps`
 - **Last updated**: `2026-12-28`
-- **Related ADRs**: `ADR-001`–`ADR-008`
-- **Open questions / blockers**: `Q-001`, `Q-002`, `Q-003`, `Q-004`, `Q-005`, `Q-006`
+- **Related ADRs**: `ADR-001`–`ADR-013`
+- **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
 
 ## Objective
 
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 0 environment bootstrap (`P0.1`–`P0.3`) is complete. Pause before `P0.4` / Phase 1 until the user answers `Q-001`–`Q-006`.
+- **Current handoff note**: Phase 0 (`P0.1`–`P0.4`) is complete and all `Q-001`–`Q-006` blockers are resolved. Ready to begin Phase 1 (`P1.1` username-only `User` model & migration, `P1.2` mirror/extension/release/key/audit schema).
 
 ## Plan Decisions
 
@@ -35,16 +35,16 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 | Ref | Type | Blocks | Status | Summary |
 | --- | --- | --- | --- | --- |
-| `Q-001` | `authorization` | `0001/P0.4` | `open` | Project license (`MIT` starter default vs `GPL-3.0-only` matching CartoRidge) |
-| `Q-002` | `decision` | `0001/P1.2`, `0001/P4.1` | `open` | Single mirror (`/mirror/repository.json`) vs multi-mirror/channels |
-| `Q-003` | `decision` | `0001/P1.2`, `0001/P4.1` | `open` | Public read-only mirror vs optional per-mirror read token header |
-| `Q-004` | `authorization` | `0001/P1.1`, `0001/P2.1` | `open` | User onboarding & roles (`laravel admin:create`, zero signup, `admin`/`maintainer`, forced password change + 2FA) |
-| `Q-005` | `decision` | `0001/P3.1` | `open` | Pre-signed `.zip` verification only vs optional server-side Ed25519 signing |
-| `Q-006` | `decision` | `0001/P0.4`, `0001/P5.1` | `open` | Keep `npm` + `vite-plus` (vs `pnpm`) and public `/docs` visibility (vs auth-gated `/docs`) |
+| `Q-001` | `authorization` | `0001/P0.4` | `resolved` | `GPL-3.0-only` matching CartoRidge (`ADR-009`) |
+| `Q-002` | `decision` | `0001/P1.2`, `0001/P4.1` | `resolved` | Configurable multi-mirror / channels + default mirror (`ADR-010`) |
+| `Q-003` | `decision` | `0001/P1.2`, `0001/P4.1` | `resolved` | Configurable per-mirror access control: public or hashed token (`ADR-010`) |
+| `Q-004` | `authorization` | `0001/P1.1`, `0001/P2.1` | `resolved` | CLI bootstrap `laravel admin:create`, zero signup, `admin`/`maintainer` (`ADR-011`) |
+| `Q-005` | `decision` | `0001/P3.1` | `resolved` | Pre-signed verification + optional server-side Ed25519 keygen/signing (`ADR-012`) |
+| `Q-006` | `decision` | `0001/P0.4`, `0001/P5.1` | `resolved` | Public `/docs`, keep `npm` + `vite-plus` (`ADR-013`) |
 
 ## Pending Verifications
 
-- [ ] Confirm `Q-001`–`Q-006` responses from user and unblock `P0.4`, `P1.1`, `P1.2`, `P2.1`, `P3.1`, `P4.1`, `P5.1`.
+- [x] Confirm `Q-001`–`Q-006` responses from user and unblock `P0.4`, `P1.1`, `P1.2`, `P2.1`, `P3.1`, `P4.1`, `P5.1`.
 - [ ] Verify end-to-end download compatibility against a real `../CartoRidge` client or `react-native-extended`'s `validateRepositoryIndex` in Phase 4.
 - [ ] Verify HTTPS cookie attributes (`Secure; HttpOnly; SameSite=Strict`) behind a reverse proxy in Phase 7.
 
@@ -62,16 +62,16 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - **Verification criteria**: `npm run types:check`, `npm run check`, `npm run build`, and `cargo test` exit 0.
 - [x] `P0.3`: Create HumanLayer-aligned `AGENTS.md` (< 60 lines), `agent_docs/` core specs, multi-plan/memory/audit system, human-readable `docs/`, project logo (`assets/logo.svg`), and concise `README.md`.
   - **Verification criteria**: `wc -l AGENTS.md` < 60, all referenced paths exist, progress counts stay synchronized, and Git history uses atomic Conventional Commits.
-- [!] `P0.4`: Resolve open architectural decisions & user authorizations (`Q-001`–`Q-006`) and apply confirmed choices (license file, package manager if changed, mirror topology). *(Blocked by `Q-001`, `Q-006`)*
-  - **Verification criteria**: `Q-001`–`Q-006` moved to Resolved in `open_questions.md`; affected ADRs and config updated.
+- [x] `P0.4`: Resolve open architectural decisions & user authorizations (`Q-001`–`Q-006`) and apply confirmed choices (`GPL-3.0-only`, multi-mirror, configurable access, CLI bootstrap, dual Ed25519 signing, public `/docs`, `npm` + `vite-plus`).
+  - **Verification criteria**: `Q-001`–`Q-006` moved to Resolved in `open_questions.md`; `ADR-009`–`ADR-013` recorded; `LICENSE` switched to `GPL-3.0-only`.
 
 ---
 
 ## Phase 1 — Database Schema, Models & Storage Disks (4 steps)
 
-- [!] `P1.1`: Replace starter `users` migration & `User` model for username-only auth (`#[auth(username)]`, `role`, `two_factor`, `must_change_password`, `disabled_at`, zero email/phone columns) with `UserPolicy` and `UserFactory`. *(Blocked by `Q-004`)*
+- [ ] `P1.1`: Replace starter `users` migration & `User` model for username-only auth (`#[auth(username)]`, `role`, `two_factor`, `must_change_password`, `disabled_at`, zero email/phone columns) with `UserPolicy` and `UserFactory`.
   - **Verification criteria**: `cargo test` verifies migration, username auth lookup, `#[serde(skip)]` secret fields, and policy checks.
-- [!] `P1.2`: Create migrations & models (`Mirror`, `Extension`, `ExtensionRelease`, `SigningKey`, `AuditEvent`) with SQLite indexes, foreign keys, policies, and factories. *(Blocked by `Q-002`, `Q-003`)*
+- [ ] `P1.2`: Create migrations & models (`Mirror`, `Extension`, `ExtensionRelease`, `SigningKey`, `AuditEvent`) with SQLite indexes, foreign keys, policies, and factories (including `is_default`, `access_mode`, hashed read token on `mirrors`, and nullable `encrypted_private_key` on `signing_keys`).
   - **Verification criteria**: Migrations run cleanly on fresh SQLite and in-memory test DB; model tests pass.
 - [ ] `P1.3`: Configure dedicated Laravel Storage `mirror` disk in `src/config/filesystems.rs` for `.zip` archives and extracted icons/covers with traversal-safe path helpers.
   - **Verification criteria**: Storage tests confirm writes/reads stay confined to the configured disk and reject `..` / absolute paths.
@@ -82,7 +82,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 2 — Strict Cookie Auth, Mandatory Google Authenticator 2FA & User Management (5 steps)
 
-- [!] `P2.1`: Implement `laravel admin:create` CLI command to bootstrap the initial super-admin account (username + hashed password, zero email/phone) and confirm zero public signup routes. *(Blocked by `Q-004`)*
+- [ ] `P2.1`: Implement `laravel admin:create` CLI command to bootstrap the initial super-admin account (username + hashed password, zero email/phone) and confirm zero public signup routes.
   - **Verification criteria**: Command test creates an admin user, rejects duplicate usernames, and route list shows no public registration route.
 - [ ] `P2.2`: Implement cookie-authenticated login (`POST /api/auth/login`), logout (`POST /api/auth/logout`), current-session (`GET /api/auth/me`), CSRF cookie endpoint (`GET /csrf-cookie`), and password confirmation (`POST /api/auth/confirm-password`) with strict cookies and throttling.
   - **Verification criteria**: Feature tests verify login, session regeneration, logout invalidation, `SameSite=Strict`, `HttpOnly`, and 5/min throttling.
@@ -97,7 +97,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 3 — Extension Package Ingestion, Validation & Release Lifecycle (4 steps)
 
-- [!] `P3.1`: Implement Rust `.zip` streaming package inspector (`src/actions/packages/`): anti-zip-bomb limits, path-traversal/symlink rejection, `manifest.json` (`react-native-extended` v1) + `metadata.cartoridge` v1.0 validation, SHA-256 verification, and `manifest.sig` Ed25519 verification/fingerprint extraction. *(Blocked by `Q-005`)*
+- [ ] `P3.1`: Implement Rust `.zip` streaming package inspector (`src/actions/packages/`) & optional server-side Ed25519 signing: anti-zip-bomb limits, path-traversal/symlink rejection, `manifest.json` (`react-native-extended` v1) + `metadata.cartoridge` v1.0 validation, SHA-256 verification, `manifest.sig` Ed25519 verification, and secure keypair generation/encryption at rest (`APP_KEY`) when signing new/unsigned packages.
   - **Verification criteria**: Unit tests pass valid fixtures and reject zip-slip, bombs, bad hashes, bad manifests, and forged signatures.
 - [ ] `P3.2`: Implement Extension & Release storage pipeline: atomic write to Laravel Storage, cover/icon extraction, SemVer ordering, duplicate version rejection, and rollback cleanup on failed ingest.
   - **Verification criteria**: Tests confirm failed uploads leave zero orphan files or partial DB rows.
@@ -110,7 +110,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 4 — CartoRidge Mirror Serving Routes (`/mirror/...`) (4 steps)
 
-- [!] `P4.1`: Implement stateless mirror routes (`src/routes/mirror.rs`): `GET /mirror/repository.json` (plus channel routes if multi-mirror confirmed), emitting strict `RepositoryIndex` v1 JSON and `CartoRidgeRepoPreview` v1.0 metadata with zero extra keys. *(Blocked by `Q-002`, `Q-003`)*
+- [ ] `P4.1`: Implement stateless multi-mirror routes (`src/routes/mirror.rs`): `GET /mirror/repository.json` (default mirror) and `GET /mirror/{slug}/repository.json` with configurable per-mirror access control (public or hashed read token), emitting strict `RepositoryIndex` v1 JSON and `CartoRidgeRepoPreview` v1.0 metadata with zero extra keys.
   - **Verification criteria**: Feature tests verify exact allowed key sets, `schemaVersion: 1`, SemVer ordering, and optional auth gate.
 - [ ] `P4.2`: Implement streaming archive download (`GET /mirror/.../packages/{extension}/{version}.zip`) and asset routes (`cover`, `icon`) from Laravel Storage with exact `Content-Length`, `ETag`, `X-Content-SHA256`, `Cache-Control`, and `HEAD` support.
   - **Verification criteria**: Tests assert downloaded byte count and SHA-256 match `repository.json` identically.
@@ -123,7 +123,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 5 — In-App Human Documentation Portal (`/docs`) (3 steps)
 
-- [!] `P5.1`: Build backend Markdown docs service (`src/actions/docs.rs`) reading `docs/*.md` as single source of truth, extracting titles/nav order/headings/TOC, rendering sanitized HTML, and supporting `Accept: text/markdown`. *(Blocked by `Q-006`)*
+- [ ] `P5.1`: Build backend Markdown docs service (`src/actions/docs.rs`) reading `docs/*.md` as single source of truth, extracting titles/nav order/headings/TOC, rendering sanitized HTML, and supporting `Accept: text/markdown` publicly without authentication.
   - **Verification criteria**: Unit tests verify all guides under `docs/` parse cleanly with safe HTML escaping.
 - [ ] `P5.2`: Register `/docs`, `/docs/{slug}`, and `/api/docs` routes with strict slug allowlisting (zero path traversal) and caching.
   - **Verification criteria**: Feature tests confirm valid slugs return `200`, traversal attempts (`../`) return `404`, and `Accept: text/markdown` returns raw Markdown.

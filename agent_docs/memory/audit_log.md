@@ -13,3 +13,4 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0001/P0.3` | `8e8e69a` | `readme` | Added `assets/logo.svg` and concise English `README.md` with badges and diagram | Verified SVG and links | `done` |
 | `2026-12-28` | `0001/P0.3` | `1b84e2d` | `agents` | Recorded bootstrap verification and commit audit trail | Synced worklog and audit log | `done` |
 | `2026-12-28` | `0001/P0.3` | `41b30c6` | `repo` | Applied `rustfmt` to empty `middleware/mod.rs` and corrected Plan `0001` counter (`3/33`) | All Rust & frontend checks exit 0 | `done` |
+| `2026-12-28` | `0001/P0.4` | `252e74a` | `repo` | Switched project license to `GPL-3.0-only` (`LICENSE`, `Cargo.toml`, `package.json`, `README.md`) | Verified license text and badges | `done` |

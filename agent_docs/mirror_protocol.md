@@ -55,4 +55,5 @@ Before storing a release archive:
 3. Parse and validate `manifest.json` (`manifestVersion: 1`) and `metadata.cartoridge` v1.0.
 4. Compute exact byte size and SHA-256 of the archive and verify every declared asset hash.
 5. Verify optional `manifest.sig` Ed25519 signature when present and record the signer key fingerprint.
-6. Write archive and extracted cover/icon assets atomically to Laravel Storage; clean up staged files on failure.
+6. If server-side Ed25519 signing is selected for an unsigned package, securely generate (or reuse the package's) Ed25519 keypair, store the private key encrypted at rest with `APP_KEY`, write `manifest.sig` into the archive, recompute exact `size`/`sha256`, and publish the public key in `repository.publicKeys`.
+7. Write archive and extracted cover/icon assets atomically to Laravel Storage; clean up staged files on failure.
