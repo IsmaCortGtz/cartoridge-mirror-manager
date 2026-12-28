@@ -1,9 +1,10 @@
-use laravel::auth::Authenticate;
+use laravel::auth::{Authenticate, RequirePassword};
 use laravel::http::NoContent;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, welcome};
+use crate::http::handlers::{auth, two_factor, welcome};
+use crate::http::middleware::{require_active_user, require_two_factor_enrolled};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -12,8 +13,9 @@ pub fn routes(route: &mut Router) {
 
     route.prefix("/api/auth").group(|route| {
         route.post("/login", auth::login);
+        route.post("/two-factor-challenge", two_factor::challenge);
 
-        route.middleware(Authenticate).group(|route| {
+        route.middleware((Authenticate, require_active_user)).group(|route| {
             route.get("/me", auth::me);
             route.post("/logout", auth::logout);
             route
@@ -22,6 +24,13 @@ pub fn routes(route: &mut Router) {
             route
                 .post("/password", auth::update_password)
                 .middleware(Throttle::per_minute(5));
+
+            route.get("/two-factor", two_factor::show);
+            route.post("/two-factor/setup", two_factor::enable);
+            route.post("/two-factor/confirm", two_factor::confirm);
+            route
+                .post("/two-factor/recovery-codes", two_factor::regenerate_recovery_codes)
+                .middleware((require_two_factor_enrolled, RequirePassword::default()));
         });
     });
 
