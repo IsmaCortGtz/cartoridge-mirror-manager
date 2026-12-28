@@ -1,8 +1,8 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `in_progress` (Phase 2 complete; ready to begin Phase 3)
-- **Progress**: `13/33 steps`
+- **Status**: `in_progress` (Phase 3 complete; ready to begin Phase 4)
+- **Progress**: `17/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 2 (`P2.1`–`P2.5`) is complete (`13/33` steps). Dedicated `#[laravel::auth::page(two_factor_challenge)]` is now on `welcome::two_factor_challenge` (`/two-factor-challenge`), and all `/api/auth/*` and `/api/admin/users*` endpoints run under the `web` session stack with strict cookies and mandatory TOTP 2FA enforcement. Ready to begin Phase 3 (`P3.1` `.zip` inspector & Ed25519 signing).
+- **Current handoff note**: Phase 3 (`P3.1`–`P3.4`) is complete (`17/33` steps). Real `../CartoRidge/fixtures/sample-realm/dist/sample-realm.zip` passes full inspection including SHA-256 and Ed25519 `manifest.sig` verification. Ready to begin Phase 4 (`P4.1` stateless `/mirror/...` endpoints).
 
 ## Plan Decisions
 
@@ -97,13 +97,13 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 3 — Extension Package Ingestion, Validation & Release Lifecycle (4 steps)
 
-- [ ] `P3.1`: Implement Rust `.zip` streaming package inspector (`src/actions/packages/`) & optional server-side Ed25519 signing: anti-zip-bomb limits, path-traversal/symlink rejection, `manifest.json` (`react-native-extended` v1) + `metadata.cartoridge` v1.0 validation, SHA-256 verification, `manifest.sig` Ed25519 verification, and secure keypair generation/encryption at rest (`APP_KEY`) when signing new/unsigned packages.
+- [x] `P3.1`: Implement Rust `.zip` streaming package inspector (`src/actions/packages/`) & optional server-side Ed25519 signing: anti-zip-bomb limits, path-traversal/symlink rejection, `manifest.json` (`react-native-extended` v1) + `metadata.cartoridge` v1.0 validation, SHA-256 verification, `manifest.sig` Ed25519 verification, and secure keypair generation/encryption at rest (`APP_KEY`) when signing new/unsigned packages.
   - **Verification criteria**: Unit tests pass valid fixtures and reject zip-slip, bombs, bad hashes, bad manifests, and forged signatures.
-- [ ] `P3.2`: Implement Extension & Release storage pipeline: atomic write to Laravel Storage, cover/icon extraction, SemVer ordering, duplicate version rejection, and rollback cleanup on failed ingest.
+- [x] `P3.2`: Implement Extension & Release storage pipeline: atomic write to Laravel Storage, cover/icon extraction, SemVer ordering, duplicate version rejection, and rollback cleanup on failed ingest.
   - **Verification criteria**: Tests confirm failed uploads leave zero orphan files or partial DB rows.
-- [ ] `P3.3`: Implement Admin Mirror, Extension, Release, and Signing Key APIs (`/api/admin/mirrors`, `/api/admin/extensions`, `/api/admin/extensions/{extension}/releases`, `/api/admin/signing-keys`) with deprecation toggles and storage garbage collection.
+- [x] `P3.3`: Implement Admin Mirror, Extension, Release, and Signing Key APIs (`/api/admin/mirrors`, `/api/admin/extensions`, `/api/admin/extensions/{extension}/releases`, `/api/admin/signing-keys`) with deprecation toggles and storage garbage collection.
   - **Verification criteria**: Feature tests cover CRUD, deprecation, key pinning, authorization, and audit logging.
-- [ ] `P3.4`: Write comprehensive ingestion test suite using CartoRidge-compatible test archives (valid, corrupted, zip-slip, SHA-256 mismatch, invalid `metadata.cartoridge`, Ed25519 verified vs untrusted).
+- [x] `P3.4`: Write comprehensive ingestion test suite using CartoRidge-compatible test archives (valid, corrupted, zip-slip, SHA-256 mismatch, invalid `metadata.cartoridge`, Ed25519 verified vs untrusted).
   - **Verification criteria**: `cargo test` passes with zero false accepts.
 
 ---

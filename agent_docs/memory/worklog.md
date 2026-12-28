@@ -43,3 +43,12 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - `P2.4` (`a15d870`): Added admin user management API (`/api/admin/users*` in `src/http/handlers/admin/users.rs`) with RBAC, self-lockout and last-admin guards, `RequirePassword` on destructive/reset endpoints, and `tests/admin_users_api.rs` (2/2).
   - `P2.5` (`8b2fc79`): Added global `security_headers` middleware (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Content-Security-Policy`) and `tests/security_headers.rs` (1/1).
 - **Next handoff**: Ready to begin Phase 3 (`P3.1` `.zip` inspector & Ed25519 signing).
+
+## 2026-12-28 — Completed Phase 3 (`P3.1`–`P3.4`)
+- **Plan**: `0001` (`P3.1`–`P3.4` completed; `17/33` steps; status `in_progress`)
+- **Summary**:
+  - `P3.1` (`f3934e3`): Added `zip`, `ed25519-dalek`, `rand_core`, `base64`, `semver`, and `sha2`; built `src/actions/packages/{inspect,signing}.rs` enforcing anti-zip-bomb/traversal/orphan/SHA-256 checks, `metadata.cartoridge` validation, `manifest.sig` Ed25519 verification, and secure keygen/signing.
+  - `P3.2` (`17fb9f7`): Built `src/actions/packages/ingest.rs` atomic release ingestion pipeline with Laravel Storage writes, cover/icon extraction, auto-generated encrypted signing keys, duplicate version rejection, and rollback cleanup.
+  - `P3.3` (`4e611c5`): Added admin API handlers for mirrors, extensions, multipart `.zip` release uploads (with deprecate/undeprecate/delete GC), and signing keys under `/api/admin/*`.
+  - `P3.4` (`c275af2`): Added `tests/package_ingestion.rs` (4/4, including real `../CartoRidge/fixtures/sample-realm/dist/sample-realm.zip`) and `tests/admin_mirror_api.rs` (1/1); fixed `{extension_release}` route binding parameter name.
+- **Next handoff**: Ready to begin Phase 4 (`P4.1` stateless `/mirror/...` endpoints).

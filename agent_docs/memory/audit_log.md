@@ -25,3 +25,8 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0001/P2.3` | `6eb059d` | `2fa` | Added TOTP 2FA lifecycle endpoints and `require_active_user`/`require_two_factor_enrolled` middleware | `fmt`, `clippy -D warnings`, `two_factor_auth` (3/3) | `done` |
 | `2026-12-28` | `0001/P2.4` | `a15d870` | `users` | Added `/api/admin/users*` management API with RBAC, self-lockout, last-admin guard, and 2FA reset | `fmt`, `clippy -D warnings`, `admin_users_api` (2/2) | `done` |
 | `2026-12-28` | `0001/P2.5` | `8b2fc79` | `core` | Added global `security_headers` middleware and regression test | `fmt`, `clippy -D warnings`, `security_headers` (1/1) | `done` |
+| `2026-12-28` | `0001/P2.5` | `6f7a12a` | `agents` | Marked Phase 2 complete and synced memory/audit log | Full Rust & frontend checks exit 0 | `done` |
+| `2026-12-28` | `0001/P3.1` | `f3934e3` | `releases` | Added `.zip` inspector and Ed25519 verification/keygen/signing | `fmt`, `clippy -D warnings` | `done` |
+| `2026-12-28` | `0001/P3.2` | `17fb9f7` | `releases` | Added atomic release ingestion pipeline with storage rollback | `fmt`, `clippy -D warnings` | `done` |
+| `2026-12-28` | `0001/P3.3` | `4e611c5` | `extensions` | Added admin CRUD APIs for mirrors, extensions, releases, and signing keys | `fmt`, `clippy -D warnings` | `done` |
+| `2026-12-28` | `0001/P3.4` | `c275af2` | `releases` | Added ingestion and admin mirror API tests (incl. real `sample-realm.zip`) and fixed route binding | `package_ingestion` (4/4), `admin_mirror_api` (1/1) | `done` |
