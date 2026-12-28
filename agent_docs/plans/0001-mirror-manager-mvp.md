@@ -2,7 +2,7 @@
 
 - **ID**: `0001`
 - **Status**: `blocked` (awaiting user resolution of `Q-001`–`Q-006` before Phase 1)
-- **Progress**: `3/32 steps`
+- **Progress**: `3/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-008`
 - **Open questions / blockers**: `Q-001`, `Q-002`, `Q-003`, `Q-004`, `Q-005`, `Q-006`

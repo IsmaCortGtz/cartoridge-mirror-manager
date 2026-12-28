@@ -3,7 +3,7 @@
 Compact cold-start snapshot for session starts and handoffs. Update at the start and end of every session.
 
 - **Last updated**: `2026-12-28`
-- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`blocked`, `3/32` steps)
+- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`blocked`, `3/33` steps)
 - **Secondary active plans**: None
 - **Current phase**: `Phase 0 — Environment, Governance & Documentation Foundation` (`P0.1`–`P0.3` done, `P0.4` blocked)
 - **In progress (`in_progress`)**: None
