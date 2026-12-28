@@ -30,3 +30,7 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0001/P3.2` | `17fb9f7` | `releases` | Added atomic release ingestion pipeline with storage rollback | `fmt`, `clippy -D warnings` | `done` |
 | `2026-12-28` | `0001/P3.3` | `4e611c5` | `extensions` | Added admin CRUD APIs for mirrors, extensions, releases, and signing keys | `fmt`, `clippy -D warnings` | `done` |
 | `2026-12-28` | `0001/P3.4` | `c275af2` | `releases` | Added ingestion and admin mirror API tests (incl. real `sample-realm.zip`) and fixed route binding | `package_ingestion` (4/4), `admin_mirror_api` (1/1) | `done` |
+| `2026-12-28` | `0001/P3.4` | `d36c2e4` | `agents` | Marked Phase 3 complete and synced memory/audit log | Full Rust & frontend checks exit 0 | `done` |
+| `2026-12-28` | `0001/P4.1` | `fcf307a` | `mirror` | Added strict `RepositoryIndex` v1 generator and cache invalidation hooks | `fmt`, `clippy -D warnings` | `done` |
+| `2026-12-28` | `0001/P4.2` | `f742b87` | `mirror` | Added stateless `/mirror` and `/mirror/{slug}` index, download, and asset routes | `fmt`, `clippy -D warnings` | `done` |
+| `2026-12-28` | `0001/P4.4` | `97601bd` | `mirror` | Added `RepositoryIndex` v1 contract, download, token, and cache invalidation tests | `mirror_endpoints` (2/2) | `done` |

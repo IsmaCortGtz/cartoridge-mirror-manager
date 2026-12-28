@@ -52,3 +52,11 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - `P3.3` (`4e611c5`): Added admin API handlers for mirrors, extensions, multipart `.zip` release uploads (with deprecate/undeprecate/delete GC), and signing keys under `/api/admin/*`.
   - `P3.4` (`c275af2`): Added `tests/package_ingestion.rs` (4/4, including real `../CartoRidge/fixtures/sample-realm/dist/sample-realm.zip`) and `tests/admin_mirror_api.rs` (1/1); fixed `{extension_release}` route binding parameter name.
 - **Next handoff**: Ready to begin Phase 4 (`P4.1` stateless `/mirror/...` endpoints).
+
+## 2026-12-28 — Completed Phase 4 (`P4.1`–`P4.4`)
+- **Plan**: `0001` (`P4.1`–`P4.4` completed; `21/33` steps; status `in_progress`)
+- **Summary**:
+  - `P4.1` & `P4.3` (`fcf307a`): Added strict `RepositoryIndex` v1 generator (`src/actions/mirror_index.rs`) with version-counter cache invalidation wired into all mirror, extension, release, and signing-key mutations.
+  - `P4.1` & `P4.2` (`f742b87`): Added stateless `/mirror` and `/mirror/{slug}` routes (`src/routes/mirror.rs`, `src/http/handlers/mirror.rs`) with per-mirror constant-time hashed token auth, `.zip` archive streaming with exact `Content-Length`/`ETag`/`X-Content-SHA256`/`Cache-Control`, and `cover`/`icon` asset endpoints.
+  - `P4.4` (`97601bd`): Added `tests/mirror_endpoints.rs` (2/2) verifying exact `react-native-extended` key allowlists, SemVer ordering, SHA-256 download parity, asset MIME types, private token auth, and immediate cache invalidation after deprecation.
+- **Next handoff**: Ready to begin Phase 5 (`P5.1`–`P5.3` public `/docs` portal).

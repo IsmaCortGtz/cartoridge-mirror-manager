@@ -1,8 +1,8 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `in_progress` (Phase 3 complete; ready to begin Phase 4)
-- **Progress**: `17/33 steps`
+- **Status**: `in_progress` (Phase 4 complete; ready to begin Phase 5)
+- **Progress**: `21/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 3 (`P3.1`–`P3.4`) is complete (`17/33` steps). Real `../CartoRidge/fixtures/sample-realm/dist/sample-realm.zip` passes full inspection including SHA-256 and Ed25519 `manifest.sig` verification. Ready to begin Phase 4 (`P4.1` stateless `/mirror/...` endpoints).
+- **Current handoff note**: Phase 4 (`P4.1`–`P4.4`) is complete (`21/33` steps). Stateless `/mirror` and `/mirror/{slug}` routes emit strict `RepositoryIndex` v1 JSON verified against `react-native-extended` key allowlists, serve SHA-256-matched `.zip` archives and `cover`/`icon` assets, enforce per-mirror token auth, and invalidate cached indexes on admin mutations. Ready to begin Phase 5 (`P5.1`–`P5.3` public `/docs` portal).
 
 ## Plan Decisions
 
@@ -110,13 +110,13 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 4 — CartoRidge Mirror Serving Routes (`/mirror/...`) (4 steps)
 
-- [ ] `P4.1`: Implement stateless multi-mirror routes (`src/routes/mirror.rs`): `GET /mirror/repository.json` (default mirror) and `GET /mirror/{slug}/repository.json` with configurable per-mirror access control (public or hashed read token), emitting strict `RepositoryIndex` v1 JSON and `CartoRidgeRepoPreview` v1.0 metadata with zero extra keys.
+- [x] `P4.1`: Implement stateless multi-mirror routes (`src/routes/mirror.rs`): `GET /mirror/repository.json` (default mirror) and `GET /mirror/{slug}/repository.json` with configurable per-mirror access control (public or hashed read token), emitting strict `RepositoryIndex` v1 JSON and `CartoRidgeRepoPreview` v1.0 metadata with zero extra keys.
   - **Verification criteria**: Feature tests verify exact allowed key sets, `schemaVersion: 1`, SemVer ordering, and optional auth gate.
-- [ ] `P4.2`: Implement streaming archive download (`GET /mirror/.../packages/{extension}/{version}.zip`) and asset routes (`cover`, `icon`) from Laravel Storage with exact `Content-Length`, `ETag`, `X-Content-SHA256`, `Cache-Control`, and `HEAD` support.
+- [x] `P4.2`: Implement streaming archive download (`GET /mirror/.../packages/{extension}/{version}.zip`) and asset routes (`cover`, `icon`) from Laravel Storage with exact `Content-Length`, `ETag`, `X-Content-SHA256`, `Cache-Control`, and `HEAD` support.
   - **Verification criteria**: Tests assert downloaded byte count and SHA-256 match `repository.json` identically.
-- [ ] `P4.3`: Implement mirror index caching with automatic invalidation on release publish, deprecate, delete, or signing key changes.
+- [x] `P4.3`: Implement mirror index caching with automatic invalidation on release publish, deprecate, delete, or signing key changes.
   - **Verification criteria**: Tests verify cache hits and immediate invalidation after mutations.
-- [ ] `P4.4`: Write cross-compatibility contract tests checking generated `repository.json` against `react-native-extended`'s `validateRepositoryIndex` rules and `../CartoRidge/docs/schemas/cartoridge-repo-preview.v1.schema.json`.
+- [x] `P4.4`: Write cross-compatibility contract tests checking generated `repository.json` against `react-native-extended`'s `validateRepositoryIndex` rules and `../CartoRidge/docs/schemas/cartoridge-repo-preview.v1.schema.json`.
   - **Verification criteria**: Contract tests exit 0 with zero schema violations.
 
 ---
