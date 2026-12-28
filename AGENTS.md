@@ -1,49 +1,55 @@
-# Laravel for Rust Application
+# AGENTS.md — CartoRidge Mirror Manager
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+## WHAT
 
-## Project Layout
+Self-hosted extension mirror and administration server for CartoRidge (`../CartoRidge`), built with **Laravel for Rust (`0.7`)**, **SQLite** (WAL mode), **Laravel Storage**, and a **SolidJS (`1.9.x`) + TypeScript + Tailwind CSS v4 + Vite Plus** SPA.
 
-- `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
-- `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
-- `src/http/handlers/` — Request handlers organized by resource.
-- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
-- `src/models/` — Database models and factories.
-- `src/config/` — Application configuration structs.
-- `src/console/` — Console commands.
-- `src/events/` & `src/listeners/` — Application events and listeners.
-- `database/migrations/` — Database migrations.
-- `resources/js/pages/` — Inertia React page components.
-- `tests/` — Feature and direct component tests (`#[laravel::test]`).
+- `src/` — Routes (`web.rs`, `api.rs`, planned `mirror.rs`), resource handlers, models/policies/factories, actions, middleware, and typed config.
+- `resources/js/` — SolidJS SPA mounted inside `resources/views/app.html` using `middleware.stateful_api()`.
+- `docs/` — Human-readable guides (single source of truth, also served in-app at `/docs`).
+- `agent_docs/` — Technical specs, multi-plan action system, memory, ADRs, open questions, and audit log.
 
-## Commands
+## WHY
 
-- Run tests: `cargo test` (filter by name, e.g. `cargo test posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `cargo run -- <command>` if the `laravel` CLI is not installed
-- Lint Rust: `cargo clippy --all-targets`
-- Format Rust: `cargo fmt`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+Manage, validate, version, and serve signed CartoRidge `.zip` map extensions over the `react-native-extended` Repository Index v1 protocol with strict cookie sessions and mandatory Google Authenticator (TOTP) 2FA—no email or phone dependencies.
 
-## Conventions
+## HOW
 
-- Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
-- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's factory and policy in the same file as the model, and group small sets of events or listeners together rather than splitting every type into its own file.
-- Keep handlers lean and resource-oriented, using standard CRUD actions (`index`, `show`, `create`, `store`, `edit`, `update`, `destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler module rather than adding custom verb functions to an existing resource.
-- Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
-- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, `app.post`, etc.) with subsystem fakes (`queue::fake`, `mail::fake`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+- Rust checks: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
+- Frontend checks: `npm run types:check`, `npm run check`, `npm run build`
+- App CLI: `laravel route:list`, `laravel migrate` (or `cargo run -- <cmd>`)
+- Installed framework docs: `node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs`
 
-## Skills
+## Universal Rules
 
-Load the relevant skill under `.agents/skills/` when working on these areas:
+1. **English-only repository**: Write all code, comments, docs, plans, ADRs, README, and commits in English.
+2. **Consult installed framework docs first**: Never guess `laravel-rust` APIs from PHP Laravel or other crates; read the exact guide in the installed `laravel-rust-0.7.0/docs/` directory.
+3. **Deterministic CLI formatting & linting**: Always verify with `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `npm run check`.
+4. **Mandatory session cycle**: On start/handoff, read `agent_docs/memory/state.md`, the active plan, and `agent_docs/memory/open_questions.md`. Stop and ask the user if the next step is blocked by an `open` question. On close, update the active plan, `state.md`, `worklog.md`, and `audit_log.md`.
+5. **Frequent small atomic Conventional Commits**: Commit each small verified unit as `<type>(<scope>): <imperative summary>` in English (see `agent_docs/git_workflow.md`).
+6. **Respect confirmed ADRs**: Do not contradict `Accepted` ADRs in `agent_docs/memory/decisions.md` without explicit user approval.
 
-- `writing-laravel-rust-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Rust style.
-- `database-and-models` — Models, typed queries, relationships, forward-only migrations, schema builder, and factories.
-- `validation-and-input` — Typed request bodies (`Valid<T>`), query structs (`Query<T>`), authorization hooks, and custom rules.
-- `auth-and-authorization` — Session/request authentication, two-factor authentication, personal access tokens, password confirmation, auth pages, `#[policy]` structs, and permission checks.
-- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
-- `ai-sdk` — AI agents, tools, structured output, streaming chat, conversations, embeddings, media generation, classification, and AI fakes.
-- `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
-- `upgrading-laravel-rust` — Upgrading `laravel-rust` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+<important if="you are working on authentication, 2FA, cookies, sessions, CSRF, or user management">
+Read `agent_docs/security_and_auth.md` before writing code.
+</important>
+
+<important if="you are working on /mirror routes, repository.json, extension uploads, .zip validation, or Laravel Storage">
+Read `agent_docs/mirror_protocol.md` and `agent_docs/architecture.md` before writing code.
+</important>
+
+<important if="you are building SolidJS UI pages or the /docs documentation portal">
+Read `agent_docs/ui_and_docs.md` before writing code.
+</important>
+
+## Progressive Disclosure (`agent_docs/`)
+
+- `agent_docs/memory/state.md` — Cold-start snapshot (read on every session start/handoff).
+- `agent_docs/memory/decisions.md` — Global ADRs (`ADR-001`–`ADR-008`).
+- `agent_docs/memory/open_questions.md` — Open blockers/authorizations (`Q-001`–`Q-006`) and resolved archive.
+- `agent_docs/memory/worklog.md` — Chronological session and handoff log.
+- `agent_docs/memory/audit_log.md` — Commit-level change and verification audit trail.
+- `agent_docs/plans/README.md` — Multi-plan registry, workflow, and reusable plan template.
+- `agent_docs/plans/0001-mirror-manager-mvp.md` — Active phased MVP plan.
+- `agent_docs/planning_protocol.md` — Multi-plan, memory, blocker, verification, and audit protocol.
+- `agent_docs/git_workflow.md` — Conventional Commits rules and allowed scopes.
+- `agent_docs/architecture.md`, `agent_docs/mirror_protocol.md`, `agent_docs/security_and_auth.md`, `agent_docs/ui_and_docs.md` — Core engineering specs.
