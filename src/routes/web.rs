@@ -3,7 +3,7 @@ use laravel::http::NoContent;
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, two_factor, welcome};
+use crate::http::handlers::{admin, auth, two_factor, welcome};
 use crate::http::middleware::{require_active_user, require_two_factor_enrolled};
 
 pub fn routes(route: &mut Router) {
@@ -33,6 +33,24 @@ pub fn routes(route: &mut Router) {
                 .middleware((require_two_factor_enrolled, RequirePassword::default()));
         });
     });
+
+    route
+        .prefix("/api/admin")
+        .middleware((Authenticate, require_active_user, require_two_factor_enrolled))
+        .group(|route| {
+            route.get("/users", admin::users::index);
+            route.post("/users", admin::users::store);
+            route.get("/users/{user}", admin::users::show);
+            route.patch("/users/{user}", admin::users::update_user);
+            route.post("/users/{user}/disable", admin::users::disable);
+            route.post("/users/{user}/enable", admin::users::enable);
+
+            route.middleware(RequirePassword::default()).group(|route| {
+                route.post("/users/{user}/reset-password", admin::users::reset_password);
+                route.post("/users/{user}/reset-two-factor", admin::users::reset_two_factor);
+                route.delete("/users/{user}", admin::users::destroy);
+            });
+        });
 
     route.fallback(async || laravel::abort(404));
 }
