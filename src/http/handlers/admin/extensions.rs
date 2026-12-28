@@ -1,0 +1,118 @@
+use laravel::auth::Authenticated;
+use laravel::http::NoContent;
+use laravel::model::update;
+use laravel::prelude::*;
+use laravel::validation::{Sometimes, ValidRequest};
+use serde_json::{Value, json};
+
+use crate::actions::audit::{self, AuditEntry};
+use crate::models::{Extension, ExtensionPolicy, ExtensionRelease, Mirror, User};
+use crate::support::mirror_storage;
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct UpdateExtensionInput {
+    #[validate(required, max_length(128))]
+    name: Sometimes<String>,
+    description: Sometimes<Option<String>>,
+    published: Sometimes<bool>,
+}
+
+pub async fn index(Authenticated(actor): Authenticated<User>, mirror: Mirror) -> laravel::Result<Json<Value>> {
+    actor.authorize(ExtensionPolicy::view_any, ()).await?;
+
+    let extensions = Extension::query()
+        .filter(Extension::mirror_id.eq(mirror.id))
+        .order_by(Extension::name.asc())
+        .get()
+        .await?;
+
+    Ok(Json(json!({ "extensions": extensions })))
+}
+
+pub async fn show(Authenticated(actor): Authenticated<User>, extension: Extension) -> laravel::Result<Json<Value>> {
+    actor.authorize(ExtensionPolicy::view, &extension).await?;
+
+    let releases = ExtensionRelease::query()
+        .filter(ExtensionRelease::extension_id.eq(extension.id))
+        .order_by(ExtensionRelease::id.desc())
+        .get()
+        .await?;
+
+    Ok(Json(json!({
+        "extension": extension,
+        "releases": releases,
+    })))
+}
+
+pub async fn update_extension(
+    Authenticated(actor): Authenticated<User>,
+    mut extension: Extension,
+    input: ValidRequest<UpdateExtensionInput>,
+) -> laravel::Result<Json<Value>> {
+    actor.authorize(ExtensionPolicy::update, &extension).await?;
+
+    let (form, request) = input.into_parts();
+    if let Sometimes::Present(name) = form.name {
+        update!(extension { name }).await?;
+    }
+    if let Sometimes::Present(description) = form.description {
+        update!(extension { description }).await?;
+    }
+    if let Sometimes::Present(published) = form.published {
+        update!(extension { published }).await?;
+    }
+
+    let target_id = extension.id.to_string();
+    audit::record(AuditEntry {
+        actor: Some(&actor),
+        action: "extension.updated",
+        target_type: Some("extension"),
+        target_id: Some(&target_id),
+        metadata: json!({ "extension_id": &extension.extension_id, "published": extension.published }),
+        ip_address: Some(request.ip()),
+    })
+    .await?;
+
+    Ok(Json(json!({ "extension": extension })))
+}
+
+pub async fn destroy(
+    Authenticated(actor): Authenticated<User>,
+    extension: Extension,
+    request: Request,
+) -> laravel::Result<NoContent> {
+    actor.authorize(ExtensionPolicy::delete, &extension).await?;
+
+    let releases = ExtensionRelease::query()
+        .filter(ExtensionRelease::extension_id.eq(extension.id))
+        .get()
+        .await?;
+
+    let disk = mirror_storage::disk()?;
+    for release in releases {
+        let _ = disk.delete(&release.archive_path).await;
+    }
+    if let Some(cover_path) = &extension.cover_path {
+        let _ = disk.delete(cover_path).await;
+    }
+    if let Some(icon_path) = &extension.icon_path {
+        let _ = disk.delete(icon_path).await;
+    }
+
+    let target_id = extension.id.to_string();
+    let ext_slug = extension.extension_id.clone();
+    extension.delete().await?;
+
+    audit::record(AuditEntry {
+        actor: Some(&actor),
+        action: "extension.deleted",
+        target_type: Some("extension"),
+        target_id: Some(&target_id),
+        metadata: json!({ "extension_id": ext_slug }),
+        ip_address: Some(request.ip()),
+    })
+    .await?;
+
+    Ok(NoContent)
+}
