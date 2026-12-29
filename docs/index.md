@@ -1,21 +1,41 @@
 # CartoRidge Mirror Manager Documentation
 
-Welcome to the documentation for **CartoRidge Mirror Manager**, a self-hosted administration server and extension repository mirror for [CartoRidge](../README.md).
+Welcome to the operator handbook for **CartoRidge Mirror Manager**—a lightweight, self-hosted extension repository mirror and admin console for [CartoRidge](../README.md).
 
-These Markdown guides under `docs/` are the single source of truth for human documentation. Starting in Phase 5, the application will render them live at `/docs`.
+These Markdown files under `docs/` are the single source of truth and are rendered **live inside the app** at `/docs` (with `Accept: text/markdown` content negotiation).
 
-## Highlights
+## Choose Your Deployment Method
 
-- **Self-hosted & lightweight**: Single Laravel for Rust binary backed by SQLite (WAL mode) and Laravel Storage—no external database, Redis, or message broker required.
-- **Strict authentication**: Username-only accounts with passwords and mandatory Google Authenticator (TOTP) two-factor authentication. Zero email or phone dependencies.
-- **Hardened sessions**: Encrypted server-side database sessions, `HttpOnly`, `SameSite=Strict`, CSRF verification, and `Secure` cookies over HTTPS.
-- **CartoRidge compatible**: Serves `react-native-extended` Repository Index v1 (`schemaVersion: 1`) catalogs and SHA-256 verified `.zip` extension archives.
-- **Modern UI**: SolidJS (`1.9.x`) with TypeScript and Tailwind CSS v4.
+| Method | Best For | Reverse Proxy / Cache | Guide |
+| --- | --- | --- | --- |
+| **Docker (Minimal)** | Local tests, homelabs, or existing Caddy/Traefik | External (optional) | [Docker & Compose](./docker.md) |
+| **Docker + Nginx Cache** | Public mirrors serving many CartoRidge clients | Built-in `proxy_cache` sidecar | [Docker & Compose](./docker.md) |
+| **Bare-Metal / systemd** | Direct Linux VPS deployment without containers | Caddy, Nginx, or Traefik | [Deployment](./deployment.md) |
+| **Local Source Build** | Development and contributing | Vite dev server + `cargo run` | [Getting Started](./getting-started.md) |
 
-## Guides
+## Architecture at a Glance
 
-1. [Getting Started](./getting-started.md) — Prerequisites, environment setup, SQLite & storage configuration, and verification commands.
-2. [Authentication & 2FA](./authentication-and-2fa.md) — Username-only sign-in, mandatory Google Authenticator TOTP enrollment, recovery codes, and strict cookie security.
-3. [Mirror Protocol](./mirror-protocol.md) — Connecting CartoRidge to your mirror, `/mirror` endpoints, `repository.json` v1 structure, and integrity/signature verification.
-4. [Managing Extensions](./managing-extensions.md) — Preparing, uploading, validating, versioning, and deprecating `.zip` extension packages.
-5. [Deployment](./deployment.md) — Production HTTPS checklist, reverse proxy notes, and SQLite + storage backup practices.
+- **Single Rust binary**: Powered by Laravel for Rust (`0.7`) with embedded routing, SQLite WAL storage, Laravel Storage, queues, and Markdown rendering.
+- **Zero external dependencies**: No PostgreSQL, MySQL, Redis, email server, or SMS gateway required.
+- **Strict security model**: Username-only accounts, mandatory Google Authenticator (TOTP) 2FA, single-use recovery codes, encrypted database sessions (`HttpOnly`, `SameSite=Strict`, `Secure` over HTTPS), and CSRF protection.
+- **Protocol compatibility**: Serves `react-native-extended` Repository Index v1 (`schemaVersion: 1`) catalogs and SHA-256 verified `.zip` extension archives under `/mirror`.
+- **Multi-mirror & access control**: Default mirror at `/mirror/repository.json` plus named channels at `/mirror/{slug}/repository.json`, each configurable as public or read-token protected.
+
+## Guide Map
+
+1. **[Getting Started](./getting-started.md)** — Prerequisites, full `.env` reference table, local installation, first admin bootstrap, and verification checks.
+2. **[Docker & Compose](./docker.md)** — Minimal multi-arch GHCR image, custom ports, HTTP vs HTTPS/TLS Compose templates, Nginx mirror caching, upgrades, and backups.
+3. **[Authentication & 2FA](./authentication-and-2fa.md)** — Username-only login, mandatory TOTP enrollment, recovery codes, forced password change, and cookie security.
+4. **[Mirror Protocol](./mirror-protocol.md)** — Endpoints, complete `repository.json` v1 example, public vs token-protected mirrors, `curl` verification, and connecting CartoRidge.
+5. **[Managing Extensions](./managing-extensions.md)** — Packaging `.zip` extensions, Ed25519 signing (pre-signed vs server-managed), validation checks, and release lifecycle.
+6. **[Deployment](./deployment.md)** — Production checklist, Nginx caching, Caddy, Traefik, systemd service, custom ports, TLS pitfalls, and SQLite backup/restore.
+
+## Quick Verification Commands
+
+```sh
+# Check public default mirror catalog
+curl -fsS http://localhost:8000/mirror/repository.json
+
+# Check live docs Markdown negotiation
+curl -fsS -H "Accept: text/markdown" http://localhost:8000/docs | head -n 10
+```
