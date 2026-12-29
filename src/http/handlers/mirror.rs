@@ -121,6 +121,13 @@ async fn serve_download(
         Err(err) => return Err(err),
     };
 
+    if request.method() != laravel::http::Method::HEAD {
+        let _ = ExtensionRelease::query()
+            .filter(ExtensionRelease::id.eq(release.id))
+            .increment(ExtensionRelease::downloads_count, 1)
+            .await;
+    }
+
     let cache_control = if mirror.access_mode == MirrorAccessMode::Token {
         "private, max-age=3600"
     } else {

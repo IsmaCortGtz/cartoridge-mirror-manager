@@ -25,6 +25,8 @@ pub struct ExtensionRelease {
     pub changelog: Option<String>,
     #[default]
     pub deprecated: bool,
+    #[default]
+    pub downloads_count: i64,
     pub published_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

@@ -183,6 +183,13 @@ async fn mirror_index_matches_strict_rnx_contract_and_serves_assets(app: Applica
     assert_eq!(rel["sha256"], v2.release.sha256);
     assert_eq!(rel["size"], v2.release.size);
 
+    assert_eq!(
+        app::models::ExtensionRelease::find_or_fail(v2.release.id)
+            .await?
+            .downloads_count,
+        0
+    );
+
     let download = app.get("/mirror/packages/org.cartoridge.contract/1.2.0.zip").await;
     download
         .assert_ok()
@@ -191,6 +198,12 @@ async fn mirror_index_matches_strict_rnx_contract_and_serves_assets(app: Applica
         .assert_header("x-content-sha256", &v2.release.sha256)
         .assert_header_present("etag");
     assert_eq!(sha256_hex(download.bytes()), v2.release.sha256);
+    assert_eq!(
+        app::models::ExtensionRelease::find_or_fail(v2.release.id)
+            .await?
+            .downloads_count,
+        1
+    );
 
     app.get("/mirror/assets/org.cartoridge.contract/cover")
         .await

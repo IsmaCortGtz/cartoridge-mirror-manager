@@ -37,6 +37,7 @@ export const DashboardPage: Component = () => {
             { label: 'Mirrors', value: counts?.mirrors ?? 0, accent: 'text-teal-300' },
             { label: 'Extensions', value: counts?.extensions ?? 0, accent: 'text-sky-300' },
             { label: 'Releases', value: counts?.releases ?? 0, accent: 'text-amber-300' },
+            { label: 'Downloads', value: counts?.downloads ?? 0, accent: 'text-cyan-300' },
             { label: 'Signing Keys', value: counts?.signing_keys ?? 0, accent: 'text-emerald-300' },
             { label: 'Users', value: counts?.users ?? 0, accent: 'text-slate-100' },
         ];
@@ -67,7 +68,7 @@ export const DashboardPage: Component = () => {
                 </Show>
 
                 <Show when={data()} fallback={<p class="text-sm text-slate-400">Loading metrics...</p>}>
-                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <For each={kpis()}>
                             {(kpi) => (
                                 <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">

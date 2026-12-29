@@ -12,6 +12,12 @@ pub async fn show(Authenticated(actor): Authenticated<User>) -> laravel::Result<
     let releases_count = ExtensionRelease::query().count().await?;
     let signing_keys_count = SigningKey::query().count().await?;
     let users_count = User::query().count().await?;
+    let downloads_count: i64 = ExtensionRelease::query()
+        .get()
+        .await?
+        .into_iter()
+        .map(|release| release.downloads_count)
+        .sum();
 
     let mirrors = Mirror::query().order_by(Mirror::id.asc()).get().await?;
 
@@ -30,6 +36,7 @@ pub async fn show(Authenticated(actor): Authenticated<User>) -> laravel::Result<
             "mirrors": mirrors_count,
             "extensions": extensions_count,
             "releases": releases_count,
+            "downloads": downloads_count,
             "signing_keys": signing_keys_count,
             "users": users_count,
         },

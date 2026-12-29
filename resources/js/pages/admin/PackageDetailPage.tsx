@@ -244,6 +244,15 @@ export const PackageDetailPage: Component = () => {
                                         <div class="mt-3 flex flex-wrap gap-4 text-xs text-slate-400">
                                             <span>Author: {ext().author ?? '-'}</span>
                                             <span>License: {ext().license ?? '-'}</span>
+                                            <span>
+                                                Total downloads:{' '}
+                                                <span class="font-semibold text-cyan-300">
+                                                    {releases().reduce(
+                                                        (sum, release) => sum + (release.downloads_count ?? 0),
+                                                        0,
+                                                    )}
+                                                </span>
+                                            </span>
                                             <Show when={ext().homepage}>
                                                 <a
                                                     href={ext().homepage ?? '#'}
@@ -347,6 +356,7 @@ export const PackageDetailPage: Component = () => {
                                             <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
                                                 <th class="px-4 py-3">Version</th>
                                                 <th class="px-4 py-3">Size</th>
+                                                <th class="px-4 py-3">Downloads</th>
                                                 <th class="px-4 py-3">SHA-256</th>
                                                 <th class="px-4 py-3">Status</th>
                                                 <th class="px-4 py-3">Uploaded</th>
@@ -369,6 +379,9 @@ export const PackageDetailPage: Component = () => {
                                                         </td>
                                                         <td class="px-4 py-3 text-xs text-slate-300">
                                                             {formatBytes(release.size)}
+                                                        </td>
+                                                        <td class="px-4 py-3 font-mono text-xs text-cyan-300">
+                                                            {release.downloads_count ?? 0}
                                                         </td>
                                                         <td class="px-4 py-3">
                                                             <div class="flex items-center gap-2">

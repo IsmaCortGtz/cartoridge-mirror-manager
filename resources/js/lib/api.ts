@@ -55,6 +55,7 @@ export interface ExtensionRelease {
     signer_fingerprint: string | null;
     changelog: string | null;
     deprecated: boolean;
+    downloads_count: number;
     published_at: string | null;
     created_at: string;
     updated_at: string;
@@ -88,6 +89,7 @@ export interface DashboardData {
         mirrors: number;
         extensions: number;
         releases: number;
+        downloads: number;
         signing_keys: number;
         users: number;
     };
