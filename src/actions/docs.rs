@@ -7,6 +7,7 @@ use serde::Serialize;
 const CANONICAL_ORDER: &[&str] = &[
     "index",
     "getting-started",
+    "docker",
     "authentication-and-2fa",
     "mirror-protocol",
     "managing-extensions",
