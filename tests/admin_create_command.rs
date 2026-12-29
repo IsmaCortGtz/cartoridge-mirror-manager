@@ -15,6 +15,7 @@ async fn admin_create_bootstraps_lowercase_admin_and_audits(app: Application) ->
         .expect("admin user should be created");
     assert_eq!(user.role, UserRole::Admin);
     assert_eq!(user.display_name, "rootadmin");
+    assert!(user.must_change_password);
     assert!(!user.has_two_factor());
 
     let event = AuditEvent::query()

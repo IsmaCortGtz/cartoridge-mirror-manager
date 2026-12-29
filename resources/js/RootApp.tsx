@@ -7,6 +7,7 @@ import { MirrorsPage } from './pages/admin/MirrorsPage';
 import { PackageDetailPage } from './pages/admin/PackageDetailPage';
 import { PackagesPage } from './pages/admin/PackagesPage';
 import { UsersPage } from './pages/admin/UsersPage';
+import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { DocsPage } from './pages/DocsPage';
 import { LoginPage } from './pages/LoginPage';
 import { SetupTwoFactorPage } from './pages/SetupTwoFactorPage';
@@ -129,6 +130,7 @@ export const RootApp: Component = () => {
                     <Route path="/docs" component={DocsPage} />
                     <Route path="/docs/:slug" component={DocsPage} />
                     <Route path="/login" component={LoginPage} />
+                    <Route path="/change-password" component={ChangePasswordPage} />
                     <Route path="/two-factor-challenge" component={TwoFactorChallengePage} />
                     <Route path="/setup-2fa" component={SetupTwoFactorPage} />
                     <Route path="/admin" component={DashboardPage} />

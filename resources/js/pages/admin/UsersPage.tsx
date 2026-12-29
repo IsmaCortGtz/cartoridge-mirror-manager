@@ -145,8 +145,8 @@ export const UsersPage: Component = () => {
                     <input
                         type="password"
                         required
-                        minLength={8}
-                        placeholder="Initial password"
+                        minLength={12}
+                        placeholder="Initial password (12+ chars, Aa1!)"
                         value={password()}
                         onInput={(e) => setPassword(e.currentTarget.value)}
                         class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-teal-400"

@@ -4,12 +4,13 @@ use laravel::http::middleware::{LimitUploads, Throttle, Timeout};
 use laravel::prelude::*;
 
 use crate::http::handlers::{admin, auth, docs, two_factor, welcome};
-use crate::http::middleware::{require_active_user, require_two_factor_enrolled};
+use crate::http::middleware::{require_active_user, require_password_changed, require_two_factor_enrolled};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.get("/csrf-cookie", async || NoContent);
     route.get("/login", welcome::show);
+    route.get("/change-password", welcome::show);
     route.get("/setup-2fa", welcome::show);
     route.get("/two-factor-challenge", welcome::two_factor_challenge);
     route.get("/admin", welcome::show);
@@ -44,7 +45,12 @@ pub fn routes(route: &mut Router) {
 
     route
         .prefix("/api/admin")
-        .middleware((Authenticate, require_active_user, require_two_factor_enrolled))
+        .middleware((
+            Authenticate,
+            require_active_user,
+            require_password_changed,
+            require_two_factor_enrolled,
+        ))
         .group(|route| {
             route.get("/dashboard", admin::dashboard::show);
             route.get("/audit-events", admin::audit_events::index);

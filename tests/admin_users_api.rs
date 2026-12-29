@@ -5,6 +5,19 @@ use laravel::testing::prelude::*;
 async fn admin_can_manage_users_with_audit_events(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().with_two_factor().create().await?;
 
+    // Weak password must be rejected by the 12-char strong password policy.
+    app.post("/api/admin/users")
+        .acting_as(&admin)
+        .json(json!({
+            "username": "WeakUser",
+            "display_name": "Weak User",
+            "role": "maintainer",
+            "password": "initial-password-123"
+        }))
+        .await
+        .assert_unprocessable()
+        .assert_invalid(&["password"]);
+
     let created = app
         .post("/api/admin/users")
         .acting_as(&admin)
@@ -12,7 +25,7 @@ async fn admin_can_manage_users_with_audit_events(app: Application) -> laravel::
             "username": "NewMaintainer",
             "display_name": "New Maintainer",
             "role": "maintainer",
-            "password": "initial-password-123"
+            "password": "StrongPass!2026"
         }))
         .await;
     created

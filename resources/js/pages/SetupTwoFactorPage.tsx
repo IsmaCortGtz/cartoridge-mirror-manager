@@ -33,6 +33,10 @@ export const SetupTwoFactorPage: Component = () => {
             navigate('/login', { replace: true });
             return;
         }
+        if (current.must_change_password) {
+            navigate('/change-password', { replace: true });
+            return;
+        }
         if (!current.requires_two_factor_setup && !recoveryCodes()) {
             navigate('/admin', { replace: true });
         }

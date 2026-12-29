@@ -46,6 +46,7 @@ pub async fn admin_create(
         display_name: &display_name,
         role: UserRole::Admin,
         password: &password,
+        must_change_password: true,
     })
     .await?;
 

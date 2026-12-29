@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 use crate::actions::audit::{self, AuditEntry};
 use crate::http::handlers::auth::user_summary;
 use crate::models::{User, UserPolicy, UserRole};
+use crate::support::password_policy::validate_strong_password;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -20,7 +21,7 @@ pub struct CreateUserInput {
     #[validate(required, max_length(128))]
     display_name: String,
     role: UserRole,
-    #[validate(required, min_length(8))]
+    #[validate(required, min_length(12))]
     password: Password,
 }
 
@@ -35,7 +36,7 @@ pub struct UpdateUserInput {
 #[laravel::input]
 #[validate(authenticated)]
 pub struct ResetPasswordInput {
-    #[validate(required, min_length(8))]
+    #[validate(required, min_length(12))]
     password: Password,
 }
 
@@ -55,6 +56,9 @@ pub async fn store(
     actor.authorize(UserPolicy::create, ()).await?;
 
     let (form, request) = input.into_parts();
+    if let Err(msg) = validate_strong_password(form.password.as_str()) {
+        invalid!(password => msg);
+    }
     let user = create!(User {
         username: &form.username,
         display_name: &form.display_name,
@@ -186,6 +190,9 @@ pub async fn reset_password(
     actor.authorize(UserPolicy::update, &target).await?;
 
     let (form, request) = input.into_parts();
+    if let Err(msg) = validate_strong_password(form.password.as_str()) {
+        invalid!(password => msg);
+    }
     update!(target {
         password: &form.password,
         must_change_password: true,

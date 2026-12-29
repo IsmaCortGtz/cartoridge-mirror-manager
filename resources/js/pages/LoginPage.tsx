@@ -22,7 +22,9 @@ export const LoginPage: Component = () => {
         if (loading()) return;
         const current = user();
         if (!current) return;
-        if (current.requires_two_factor_setup) {
+        if (current.must_change_password) {
+            navigate('/change-password', { replace: true });
+        } else if (current.requires_two_factor_setup) {
             navigate('/setup-2fa', { replace: true });
         } else {
             navigate('/admin', { replace: true });
@@ -50,7 +52,9 @@ export const LoginPage: Component = () => {
 
             if (res.user) {
                 setUser(res.user);
-                if (res.user.requires_two_factor_setup) {
+                if (res.user.must_change_password) {
+                    navigate('/change-password', { replace: true });
+                } else if (res.user.requires_two_factor_setup) {
                     navigate('/setup-2fa', { replace: true });
                 } else {
                     navigate('/admin', { replace: true });

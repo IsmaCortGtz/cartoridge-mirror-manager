@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use crate::actions::audit::{self, AuditEntry};
 use crate::models::User;
+use crate::support::password_policy::validate_strong_password;
 
 #[laravel::input]
 #[validate(anyone)]
@@ -33,7 +34,7 @@ pub struct ConfirmPasswordInput {
 pub struct UpdatePasswordInput {
     #[validate(required, current_password)]
     current_password: Password,
-    #[validate(required, min_length(8), confirmed)]
+    #[validate(required, min_length(12), confirmed)]
     password: Password,
 }
 
@@ -136,6 +137,13 @@ pub async fn update_password(
     input: ValidRequest<UpdatePasswordInput>,
 ) -> laravel::Result<NoContent> {
     let (form, request) = input.into_parts();
+
+    if let Err(msg) = validate_strong_password(form.password.as_str()) {
+        invalid!(password => msg);
+    }
+    if form.password.as_str() == form.current_password.as_str() {
+        invalid!(password => "New password must be different from your current password.");
+    }
 
     auth.update_password(&form.password).await?;
 

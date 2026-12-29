@@ -14,6 +14,10 @@ export const AdminLayout: ParentComponent = (props) => {
             navigate('/login', { replace: true });
             return;
         }
+        if (current.must_change_password) {
+            navigate('/change-password', { replace: true });
+            return;
+        }
         if (current.requires_two_factor_setup) {
             navigate('/setup-2fa', { replace: true });
         }
@@ -38,7 +42,7 @@ export const AdminLayout: ParentComponent = (props) => {
 
     return (
         <Show
-            when={!loading() && user() && !user()?.requires_two_factor_setup}
+            when={!loading() && user() && !user()?.must_change_password && !user()?.requires_two_factor_setup}
             fallback={
                 <div class="flex min-h-screen items-center justify-center bg-slate-950 text-sm text-slate-400">
                     Loading workspace...
