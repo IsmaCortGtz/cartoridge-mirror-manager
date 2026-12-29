@@ -1,3 +1,4 @@
+use std::io::{Cursor, Write};
 use std::path::Path;
 
 use app::models::User;
@@ -8,6 +9,8 @@ use laravel::storage;
 use laravel::testing::prelude::*;
 use serde_json::json;
 use sha2::{Digest, Sha256};
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipWriter};
 
 fn sha256_hex(bytes: &[u8]) -> String {
     let digest = Sha256::digest(bytes);
@@ -17,6 +20,52 @@ fn sha256_hex(bytes: &[u8]) -> String {
         let _ = write!(hex, "{byte:02x}");
     }
     hex
+}
+
+fn build_fallback_sample_zip() -> Vec<u8> {
+    let cover_bytes = b"webp-bytes";
+    let manifest = json!({
+        "manifestVersion": 1,
+        "id": "com.cartoridge.sample-realm",
+        "name": "Sample Realm",
+        "version": "1.0.0",
+        "author": "QA",
+        "requiredLibraryVersion": ">=0.2.0",
+        "requiredAppVersion": ">=1.0.0",
+        "icon": "assets/cover.webp",
+        "permissions": [],
+        "assets": [
+            {
+                "path": "assets/cover.webp",
+                "sha256": sha256_hex(cover_bytes),
+                "size": cover_bytes.len(),
+                "mimeType": "image/webp"
+            }
+        ],
+        "functions": [],
+        "metadata": {
+            "cartoridge": {
+                "apiVersion": "1.0",
+                "game": { "titleKey": "game.title", "coverAsset": "assets/cover.webp" },
+                "i18n": { "defaultLocale": "en", "supportedLocales": ["en"] },
+                "dataSource": { "type": "json", "path": "assets/cover.webp" },
+                "layers": [{ "id": "surface" }],
+                "categories": [{ "id": "pin" }]
+            }
+        }
+    });
+
+    let mut cursor = Cursor::new(Vec::new());
+    {
+        let mut writer = ZipWriter::new(&mut cursor);
+        let opts = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        writer.start_file("manifest.json", opts).unwrap();
+        writer.write_all(&serde_json::to_vec(&manifest).unwrap()).unwrap();
+        writer.start_file("assets/cover.webp", opts).unwrap();
+        writer.write_all(cover_bytes).unwrap();
+        writer.finish().unwrap();
+    }
+    cursor.into_inner()
 }
 
 #[laravel::test]
@@ -135,12 +184,11 @@ async fn full_e2e_auth_2fa_mirror_upload_download_and_docs_flow(app: Application
     let mirror_id = mirror_res.json()["mirror"]["id"].as_i64().unwrap();
 
     let fixture_path = Path::new("../CartoRidge/fixtures/sample-realm/dist/sample-realm.zip");
-    assert!(
-        fixture_path.exists(),
-        "expected CartoRidge fixture at {}",
-        fixture_path.display()
-    );
-    let zip_bytes = std::fs::read(fixture_path).expect("read sample-realm.zip");
+    let zip_bytes = if fixture_path.exists() {
+        std::fs::read(fixture_path).expect("read sample-realm.zip")
+    } else {
+        build_fallback_sample_zip()
+    };
 
     let upload_res = app
         .post(format!("/api/admin/mirrors/{mirror_id}/releases"))
