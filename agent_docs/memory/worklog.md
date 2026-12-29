@@ -96,3 +96,15 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - Created `docs/docker.md` and registered it in `src/actions/docs.rs` + `tests/docs_portal.rs` (`c6dc301`), overhauled all existing `docs/*.md` guides (`78772f9`, `f7e6874`, `6c7e07c`), and updated `README.md` (`35c4bb7`).
 - **Verification**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (`39/39` passed), `npm run types:check`, `npm run check`, `npm run build`, `nginx -t`, `docker compose config`, standalone Docker build (`167MB`) + smoke test, and Compose + Nginx cache smoke test all passed.
 - **Next handoff**: Push `main` to GitHub to run native `amd64`/`arm64` GHCR workflows and flip the GHCR package visibility to Public.
+
+## 2026-12-29 — Completed Plan `0003` (RN-Extended Generic Rebrand & Per-Mirror JSON Schema)
+- **Plan**: `0003` (`P0.1`–`P4.3` completed; `16/16` steps; status `done`)
+- **Summary**:
+  - `P0.1` (`36e87b9`): Fixed production tab title defaulting to `"Laravel"` by setting `APP_NAME="RN-Extended Mirror Manager"` in `Dockerfile`, `.env.example`, `docs/docker.md`, and `docs/portainer.md`; added split-ports Docker Compose + Nginx HTTP/TLS templates and dedicated `docs/portainer.md` guide with Let's Encrypt mount instructions.
+  - UI UX (`6a68de8`): Added per-mirror `public_url` form in `MirrorsPage.tsx` and upgraded `/docs` (`DocsPage.tsx`, `app.css`) with horizontal table scroll wrappers, code block copy buttons, language labels, GitHub-style callouts, and `Copy Markdown`.
+  - `P1.1`–`P1.5` (`4dbb4ba`): Added `jsonschema 0.29.1`, migration `2026_12_29_000007_add_manifest_schema_to_mirrors.rs`, `Mirror.manifest_schema`, refactored `inspect.rs`/`ingest.rs`/`mirror_index.rs`/`mirror.rs` to be 100% standard `react-native-extended` (no CartoRidge preset, no `coverUrl`, no fallbacks), added JSON Schema validation on mirror create/update (`422`), and added `GET /api/admin/extensions/{extension}/icon`.
+  - `P2.1`–`P2.4` (`b28e5e7`): Refreshed `public/logo.svg` (slate/teal geometric mark), added `manifest_schema` selector + editor in `MirrorsPage.tsx`, displayed extension icons with monogram fallback in `PackagesPage.tsx` and `PackageDetailPage.tsx`, and updated branding in `AdminLayout.tsx`, `DashboardPage.tsx`, `DocsPage.tsx`, and `RootApp.tsx`.
+  - `P3.1`–`P3.3` (`2e68fd2`): Renamed package, binary, Docker images, workflows, Nginx upstreams, `README.md`, `AGENTS.md`, and `docs/*.md` across 26 files to `rn-extended-mirror-manager` / **RN-Extended Mirror Manager** / `ghcr.io/ismacortgtz/rn-extended-mirror-manager`.
+  - `P4.1`–`P4.3`: Renamed GitHub repository to `IsmaCortGtz/rn-extended-mirror-manager`, updated `origin` remote, synced plan/memory/audit files, and pushed `main`.
+- **Verification**: All 4 `docker compose config` checks, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (`40/40` passing), `npm run types:check`, `npm run check`, and `npm run build` passed.
+- **Next handoff**: After the first GitHub Actions run completes, flip the `rn-extended-mirror-manager` GHCR package visibility to **Public**.

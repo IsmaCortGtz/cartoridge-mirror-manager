@@ -58,3 +58,9 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0002/P3.3` | `f7e6874` | `deployment` | Expanded `docs/deployment.md` with Nginx cache, Caddy, Traefik, systemd, TLS, backups | Reviewed | `done` |
 | `2026-12-28` | `0002/P3.4` | `6c7e07c` | `guides` | Expanded `mirror-protocol.md`, `managing-extensions.md`, `authentication-and-2fa.md` | `cargo test` (`39/39`) | `done` |
 | `2026-12-28` | `0002/P3.5` | `35c4bb7` | `readme` | Added Docker quick start, GHCR badge, and documentation table to `README.md` | Reviewed | `done` |
+| `2026-12-29` | `0003/P0.1` | `36e87b9` | `docker` | Set default `APP_NAME` in `Dockerfile`/`.env.example` and added split-ports + `docs/portainer.md` | `docker compose config`, `cargo test --test docs_portal` | `done` |
+| `2026-12-29` | `0003/pre` | `6a68de8` | `ui` | Added per-mirror `public_url` form and VitePress-style `/docs` UX (table scroll, copy buttons, callouts) | `types:check`, `npm run check`, `npm run build` | `done` |
+| `2026-12-29` | `0003/plan` | `fa7eb91` | `plans` | Created and registered Plan `0003` (RN-Extended generic rebrand & JSON Schema) | `git status` clean | `done` |
+| `2026-12-29` | `0003/P1.1–P1.5` | `4dbb4ba` | `packages` | Added `jsonschema`, `manifest_schema` migration/validation, removed CartoRidge preset & `/cover`, added admin icon route | `fmt`, `clippy -D warnings`, `cargo test` (40/40) | `done` |
+| `2026-12-29` | `0003/P2.1–P2.4` | `b28e5e7` | `ui` | Added `manifest_schema` editor, extension icons, new `logo.svg`, and RN-Extended branding | `types:check`, `npm run check`, `npm run build` | `done` |
+| `2026-12-29` | `0003/P3.1–P3.3` | `2e68fd2` | `rebrand` | Renamed package, binary, Docker images, workflows, and docs to `rn-extended-mirror-manager` | `docker compose config` (4/4), Rust & frontend checks exit 0 | `done` |

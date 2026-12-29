@@ -2,16 +2,17 @@
 
 Compact cold-start snapshot for session starts and handoffs. Update at the start and end of every session.
 
-- **Last updated**: `2026-12-28`
-- **Primary active plan**: [`0002-docker-and-docs.md`](../plans/0002-docker-and-docs.md) (`done`, `14/14` steps)
-- **Secondary active plans**: None (completed: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md), `33/33` steps)
-- **Current phase**: `Plan 0002 complete (Docker, native multi-arch CI, docs overhaul)`
+- **Last updated**: `2026-12-29`
+- **Primary active plan**: [`0003-rn-extended-generic-rebrand.md`](../plans/0003-rn-extended-generic-rebrand.md) (`done`, `16/16` steps)
+- **Secondary active plans**: None (completed: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) `33/33`, [`0002-docker-and-docs.md`](../plans/0002-docker-and-docs.md) `14/14`)
+- **Current phase**: `Plan 0003 complete (generic react-native-extended validation, JSON Schema, UI refresh, full rebrand, GitHub repo renamed to rn-extended-mirror-manager)`
 - **In progress (`in_progress`)**: None
 - **Blockers / open questions**: None (`Q-001`–`Q-006` resolved `2026-12-28`; see [`open_questions.md`](./open_questions.md))
 
 ## Recommended Next Actions
 
-1. Push `main` to GitHub to run native `docker-amd64.yml` (`ubuntu-latest`) and `docker-arm64.yml` (`ubuntu-24.04-arm`) GHCR builds, then flip the `cartoridge-mirror-manager` package visibility to **Public** under GitHub Packages settings (see `docs/docker.md`).
+1. Once GitHub Actions finishes building `ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest`, set the new GHCR package visibility to **Public** under GitHub Packages settings (see `docs/docker.md`).
+2. Update the VPS/Portainer stack image to `ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest` and ensure port `4433/tcp` is allowed in Oracle Cloud Security List + `ufw`.
 
 ## Verified Local Toolchain (`2026-12-28`)
 
