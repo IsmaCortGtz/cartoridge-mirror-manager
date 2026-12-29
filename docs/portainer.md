@@ -1,6 +1,6 @@
 # Portainer Deployment
 
-This guide covers deploying CartoRidge Mirror Manager through **Portainer → Stacks → Add stack → Web editor**, including split ports (private VPN admin console + public mirror-only listener), custom TLS certificates, and Let's Encrypt (Certbot) mounts.
+This guide covers deploying RN-Extended Mirror Manager through **Portainer → Stacks → Add stack → Web editor**, including split ports (private VPN admin console + public mirror-only listener), custom TLS certificates, and Let's Encrypt (Certbot) mounts.
 
 For standard CLI `docker run` / `docker compose` workflows, image architecture tags, upgrades, and backups, see [Docker & Compose](./docker.md).
 
@@ -49,7 +49,7 @@ Paste everything into Portainer's **Web editor** without creating any files on t
 ```yaml
 services:
     app:
-        image: ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest
+        image: ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest
         restart: unless-stopped
         expose:
             - '8000'
@@ -88,7 +88,7 @@ configs:
     nginx_split_ports:
         content: |
             proxy_cache_path /var/cache/nginx/mirror levels=1:2 keys_zone=mirror_cache:10m max_size=2g inactive=24h use_temp_path=off;
-            upstream cartoridge_app {
+            upstream rn_extended_app {
                 server app:8000;
                 keepalive 16;
             }
@@ -98,7 +98,7 @@ configs:
                 server_name _;
                 client_max_body_size 300M;
                 location / {
-                    proxy_pass http://cartoridge_app;
+                    proxy_pass http://rn_extended_app;
                     proxy_http_version 1.1;
                     proxy_set_header Connection "";
                     proxy_set_header Host $$http_host;
@@ -113,7 +113,7 @@ configs:
                 listen [::]:8081;
                 server_name _;
                 location /mirror/ {
-                    proxy_pass http://cartoridge_app;
+                    proxy_pass http://rn_extended_app;
                     proxy_http_version 1.1;
                     proxy_set_header Connection "";
                     proxy_set_header Host $${APP_HOST_HEADER};
@@ -140,11 +140,11 @@ volumes:
 
 ### Option B — Absolute Host Path Bind Mount
 
-For older Docker/Portainer versions without inline `configs:`, save `docker/nginx/split-ports.conf.template` on the host (for example `/opt/cartoridge-mirror/nginx/split-ports.conf.template`) and mount it using an absolute path in the `nginx` service:
+For older Docker/Portainer versions without inline `configs:`, save `docker/nginx/split-ports.conf.template` on the host (for example `/opt/rn-extended-mirror/nginx/split-ports.conf.template`) and mount it using an absolute path in the `nginx` service:
 
 ```yaml
 volumes:
-    - /opt/cartoridge-mirror/nginx/split-ports.conf.template:/etc/nginx/templates/default.conf.template:ro
+    - /opt/rn-extended-mirror/nginx/split-ports.conf.template:/etc/nginx/templates/default.conf.template:ro
     - nginx_cache:/var/cache/nginx/mirror
 ```
 
@@ -157,7 +157,7 @@ Use these options when exposing `/mirror/*` publicly over HTTPS while keeping th
 Place your TLS certificate and Nginx template (from `docker/nginx/split-ports-tls.conf.template`) on the host:
 
 ```text
-/opt/cartoridge-mirror/
+/opt/rn-extended-mirror/
 ├── certs/
 │   ├── fullchain.pem
 │   └── privkey.pem
@@ -170,7 +170,7 @@ Deploy this stack in Portainer's **Web editor**:
 ```yaml
 services:
     app:
-        image: ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest
+        image: ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest
         restart: unless-stopped
         expose:
             - '8000'
@@ -200,8 +200,8 @@ services:
             APP_HOST_HEADER: ${APP_HOST_HEADER}
             NGINX_ENVSUBST_FILTER: APP_HOST_HEADER
         volumes:
-            - /opt/cartoridge-mirror/nginx/split-ports-tls.conf.template:/etc/nginx/templates/default.conf.template:ro
-            - /opt/cartoridge-mirror/certs:/etc/nginx/certs:ro
+            - /opt/rn-extended-mirror/nginx/split-ports-tls.conf.template:/etc/nginx/templates/default.conf.template:ro
+            - /opt/rn-extended-mirror/certs:/etc/nginx/certs:ro
             - nginx_cache:/var/cache/nginx/mirror
 
 volumes:
@@ -222,12 +222,12 @@ Instead, mount the entire `/etc/letsencrypt` directory **read-only** into the `n
 
 ```yaml
 volumes:
-    - /opt/cartoridge-mirror/nginx/split-ports-tls.conf.template:/etc/nginx/templates/default.conf.template:ro
+    - /opt/rn-extended-mirror/nginx/split-ports-tls.conf.template:/etc/nginx/templates/default.conf.template:ro
     - /etc/letsencrypt:/etc/letsencrypt:ro
     - nginx_cache:/var/cache/nginx/mirror
 ```
 
-Then update the certificate paths in `/opt/cartoridge-mirror/nginx/split-ports-tls.conf.template` to point directly at `live/`:
+Then update the certificate paths in `/opt/rn-extended-mirror/nginx/split-ports-tls.conf.template` to point directly at `live/`:
 
 ```nginx
 ssl_certificate /etc/letsencrypt/live/mirror.example.com/fullchain.pem;
@@ -249,7 +249,7 @@ docker exec <nginx-container-name> nginx -s reload
 After deploying the stack, open the `app` container in Portainer → **Console** (`sh` → **Connect**) and run:
 
 ```sh
-/app/cartoridge-mirror-manager admin:create
+/app/rn-extended-mirror-manager admin:create
 ```
 
 Once signed into the admin console:

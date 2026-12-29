@@ -24,13 +24,13 @@ COPY database ./database
 COPY resources ./resources
 
 RUN cargo build --release --locked \
-    && strip target/release/cartoridge-mirror-manager
+    && strip target/release/rn-extended-mirror-manager
 
 FROM debian:bookworm-slim AS runtime
 
-LABEL org.opencontainers.image.title="CartoRidge Mirror Manager" \
-      org.opencontainers.image.description="Self-hosted extension mirror and admin console for CartoRidge" \
-      org.opencontainers.image.source="https://github.com/IsmaCortGtz/cartoridge-mirror-manager" \
+LABEL org.opencontainers.image.title="RN-Extended Mirror Manager" \
+      org.opencontainers.image.description="Self-hosted extension mirror and admin console for react-native-extended" \
+      org.opencontainers.image.source="https://github.com/IsmaCortGtz/rn-extended-mirror-manager" \
       org.opencontainers.image.licenses="GPL-3.0-only"
 
 RUN apt-get update \
@@ -41,7 +41,7 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY --from=rust-builder /build/target/release/cartoridge-mirror-manager /app/cartoridge-mirror-manager
+COPY --from=rust-builder /build/target/release/rn-extended-mirror-manager /app/rn-extended-mirror-manager
 COPY --from=frontend-builder /build/public /app/public
 COPY resources/views /app/resources/views
 COPY docs /app/docs

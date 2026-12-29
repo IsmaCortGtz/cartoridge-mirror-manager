@@ -1,6 +1,6 @@
 # Self-Hosted Deployment
 
-CartoRidge Mirror Manager runs on a single small VPS, homelab server, or container with persistent disk storage for SQLite and Laravel Storage. For container-based deployments, see [Docker & Compose](./docker.md).
+RN-Extended Mirror Manager runs on a single small VPS, homelab server, or container with persistent disk storage for SQLite and Laravel Storage. For container-based deployments, see [Docker & Compose](./docker.md).
 
 ## Production Checklist
 
@@ -104,13 +104,13 @@ mirror.example.com:8443 {
 ```yaml
 services:
   app:
-    image: ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest
+    image: ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.cartoridge.rule=Host(`mirror.example.com`)"
-      - "traefik.http.routers.cartoridge.entrypoints=websecure"
-      - "traefik.http.routers.cartoridge.tls.certresolver=letsencrypt"
-      - "traefik.http.services.cartoridge.loadbalancer.server.port=8000"
+      - "traefik.http.routers.rn-extended.rule=Host(`mirror.example.com`)"
+      - "traefik.http.routers.rn-extended.entrypoints=websecure"
+      - "traefik.http.routers.rn-extended.tls.certresolver=letsencrypt"
+      - "traefik.http.services.rn-extended.loadbalancer.server.port=8000"
 ```
 
 ## Deploying Without TLS (Trusted LAN / Tailscale)
@@ -127,15 +127,15 @@ Never expose an unencrypted admin console directly to the public internet.
 
 ```ini
 [Unit]
-Description=CartoRidge Mirror Manager
+Description=RN-Extended Mirror Manager
 After=network.target
 
 [Service]
 Type=simple
-User=cartoridge
-WorkingDirectory=/opt/cartoridge-mirror-manager
-EnvironmentFile=/opt/cartoridge-mirror-manager/.env
-ExecStart=/opt/cartoridge-mirror-manager/target/release/cartoridge-mirror-manager serve --host 127.0.0.1 --port 8000
+User=rn-extended
+WorkingDirectory=/opt/rn-extended-mirror-manager
+EnvironmentFile=/opt/rn-extended-mirror-manager/.env
+ExecStart=/opt/rn-extended-mirror-manager/target/release/rn-extended-mirror-manager serve --host 127.0.0.1 --port 8000
 Restart=on-failure
 RestartSec=5
 
@@ -147,8 +147,8 @@ Enable and start:
 
 ```sh
 sudo systemctl daemon-reload
-sudo systemctl enable --now cartoridge-mirror-manager
-sudo journalctl -u cartoridge-mirror-manager -f
+sudo systemctl enable --now rn-extended-mirror-manager
+sudo journalctl -u rn-extended-mirror-manager -f
 ```
 
 ## Backups & Restore

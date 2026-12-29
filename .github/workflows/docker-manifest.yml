@@ -22,7 +22,7 @@ concurrency:
 
 env:
     REGISTRY: ghcr.io
-    IMAGE_NAME: ${{ github.repository_owner }}/cartoridge-mirror-manager
+    IMAGE_NAME: ${{ github.repository_owner }}/rn-extended-mirror-manager
 
 jobs:
     merge:

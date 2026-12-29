@@ -1,14 +1,14 @@
 # Managing Extensions
 
-This guide explains how CartoRidge `.zip` extensions are packaged, signed, validated, and managed in the mirror console.
+This guide explains how react-native-extended `.zip` extensions are packaged, signed, validated, and managed in the mirror console.
 
 ## Expected `.zip` Archive Layout
 
-Every extension uploaded to CartoRidge Mirror Manager must be a valid `react-native-extended` Manifest v1 archive:
+Every extension uploaded to RN-Extended Mirror Manager must be a valid `react-native-extended` Manifest v1 archive:
 
 ```text
 my-game-map-1.2.0.zip
-├── manifest.json       # Required (manifestVersion: 1 + metadata.cartoridge v1.0)
+├── manifest.json       # Required (manifestVersion: 1 + metadata.rn-extended v1.0)
 ├── manifest.sig        # Optional (required if pre-signed)
 ├── assets/
 │   ├── cover.png       # Optional cover image referenced in manifest
@@ -21,7 +21,7 @@ Every declared asset and optional `.wasm` hook must match the byte size and SHA-
 
 ## Signing Options
 
-CartoRidge Mirror Manager supports two Ed25519 signing workflows:
+RN-Extended Mirror Manager supports two Ed25519 signing workflows:
 
 1. **Pre-signed `.zip` uploads (author-managed key)**
    Pack and sign locally with `@react-native-extended/cli` before uploading:
@@ -43,7 +43,7 @@ CartoRidge Mirror Manager supports two Ed25519 signing workflows:
 On every upload, the server enforces:
 
 1. Rejects encrypted archives, symlinks, duplicate entries, path-traversal segments (`..`), and zip-bomb compression ratios.
-2. Validates `manifest.json` and `metadata.cartoridge` against v1.0 rules.
+2. Validates `manifest.json` and `metadata.rn-extended` against v1.0 rules.
 3. Computes the exact archive byte length and lowercase SHA-256 digest.
 4. Verifies `manifest.sig` (when present) and records the signer Ed25519 key fingerprint.
 5. Extracts cover and icon images and stores all files safely inside Laravel Storage (`storage/app/mirror/`).

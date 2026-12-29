@@ -1,6 +1,6 @@
 proxy_cache_path /var/cache/nginx/mirror levels=1:2 keys_zone=mirror_cache:10m max_size=2g inactive=24h use_temp_path=off;
 
-upstream cartoridge_app {
+upstream rn_extended_app {
     server app:8000;
     keepalive 16;
 }
@@ -14,7 +14,7 @@ server {
     client_max_body_size 300M;
 
     location / {
-        proxy_pass http://cartoridge_app;
+        proxy_pass http://rn_extended_app;
         proxy_http_version 1.1;
         proxy_set_header Connection "";
         proxy_set_header Host $http_host;
@@ -41,7 +41,7 @@ server {
     ssl_session_timeout 1d;
 
     location /mirror/ {
-        proxy_pass http://cartoridge_app;
+        proxy_pass http://rn_extended_app;
         proxy_http_version 1.1;
         proxy_set_header Connection "";
         # Must match the Host in APP_URL so strict host validation accepts the request.

@@ -1,6 +1,6 @@
 # Authentication & Two-Factor Security
 
-CartoRidge Mirror Manager uses strict, self-contained authentication designed for private self-hosted deployments with zero external dependencies.
+RN-Extended Mirror Manager uses strict, self-contained authentication designed for private self-hosted deployments with zero external dependencies.
 
 ## Design Principles
 
@@ -21,7 +21,7 @@ laravel admin:create
 On Docker setups:
 
 ```sh
-docker compose exec app /app/cartoridge-mirror-manager admin:create
+docker compose exec app /app/rn-extended-mirror-manager admin:create
 ```
 
 ## Login & Enrollment Flow

@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide walks through setting up CartoRidge Mirror Manager from source for development or bare-metal self-hosting. If you prefer containers, jump straight to [Docker & Compose](./docker.md).
+This guide walks through setting up RN-Extended Mirror Manager from source for development or bare-metal self-hosting. If you prefer containers, jump straight to [Docker & Compose](./docker.md).
 
 ## Prerequisites
 
@@ -57,7 +57,7 @@ No PostgreSQL, MySQL, Redis, or mail server is required.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `APP_NAME` | `CartoRidge Mirror Manager` | Display title and session cookie prefix |
+| `APP_NAME` | `RN-Extended Mirror Manager` | Display title and session cookie prefix |
 | `APP_ENV` | `local` | Set to `production` when self-hosting |
 | `APP_KEY` | *(generated)* | Encryption key (`base64:...`) for sessions, 2FA secrets, and server-managed Ed25519 keys |
 | `APP_DEBUG` | `true` | Always set `false` in production |

@@ -1,6 +1,6 @@
 # Mirror Protocol
 
-CartoRidge Mirror Manager serves extension catalogs and `.zip` packages compatible with **CartoRidge** and **`react-native-extended` Repository Index v1**.
+RN-Extended Mirror Manager serves extension catalogs and `.zip` packages compatible with **react-native-extended** and **`react-native-extended` Repository Index v1**.
 
 ## Endpoints
 
@@ -32,8 +32,8 @@ Each mirror can be configured individually in the admin console:
 {
   "schemaVersion": 1,
   "repository": {
-    "id": "cartoridge-official",
-    "name": "CartoRidge Official Mirror",
+    "id": "rn-extended-official",
+    "name": "react-native-extended Official Mirror",
     "description": "Self-hosted interactive map extensions",
     "url": "https://mirror.example.com/mirror/repository.json",
     "generatedAt": "2026-12-28T18:00:00Z",
@@ -71,7 +71,7 @@ Each mirror can be configured individually in the admin console:
 ## Integrity & Signature Guarantees
 
 - **Exact byte size & SHA-256**: Archive download responses include `Content-Length` matching `release.size`, `ETag`, and `X-Content-SHA256` matching `release.sha256`.
-- **Ed25519 trust**: Mirror managers can publish trusted author public keys (pre-signed uploads) and/or server-managed public keys in `repository.publicKeys` so CartoRidge can apply `pinned` or `tofu` verification policies.
+- **Ed25519 trust**: Mirror managers can publish trusted author public keys (pre-signed uploads) and/or server-managed public keys in `repository.publicKeys` so react-native-extended can apply `pinned` or `tofu` verification policies.
 - **Cache friendliness**: Public catalogs use `Cache-Control: public, max-age=60` and are invalidated on release changes; private token mirrors use `private, no-store`.
 
 ## Verifying with `curl`
@@ -92,9 +92,9 @@ curl -fsS \
 curl -sI https://mirror.example.com/mirror/packages/example.game-map/1.2.0.zip
 ```
 
-## Connecting CartoRidge
+## Connecting react-native-extended
 
-Add your mirror's `repository.json` URL in CartoRidge under **Extensions -> Repositories**:
+Add your mirror's `repository.json` URL in react-native-extended under **Extensions -> Repositories**:
 
 ```text
 # Standard HTTPS

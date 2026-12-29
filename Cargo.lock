@@ -442,27 +442,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cartoridge-mirror-manager"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "ed25519-dalek",
- "jsonschema",
- "laravel-rust",
- "mimalloc",
- "pulldown-cmark",
- "rand_core 0.6.4",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror",
- "tokio",
- "tracing",
- "zip",
-]
-
-[[package]]
 name = "cbc"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3125,6 +3104,27 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "rn-extended-mirror-manager"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "ed25519-dalek",
+ "jsonschema",
+ "laravel-rust",
+ "mimalloc",
+ "pulldown-cmark",
+ "rand_core 0.6.4",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "zip",
 ]
 
 [[package]]

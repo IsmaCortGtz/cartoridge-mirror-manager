@@ -1,8 +1,8 @@
-# AGENTS.md — CartoRidge Mirror Manager
+# AGENTS.md — RN-Extended Mirror Manager
 
 ## WHAT
 
-Self-hosted extension mirror and administration server for CartoRidge (`../CartoRidge`), built with **Laravel for Rust (`0.7`)**, **SQLite** (WAL mode), **Laravel Storage**, and a **SolidJS (`1.9.x`) + TypeScript + Tailwind CSS v4 + Vite Plus** SPA.
+Self-hosted extension mirror and administration server for react-native-extended (`../react-native-extended`), built with **Laravel for Rust (`0.7`)**, **SQLite** (WAL mode), **Laravel Storage**, and a **SolidJS (`1.9.x`) + TypeScript + Tailwind CSS v4 + Vite Plus** SPA.
 
 - `src/` — Routes (`web.rs`, `api.rs`, planned `mirror.rs`), resource handlers, models/policies/factories, actions, middleware, and typed config.
 - `resources/js/` — SolidJS SPA mounted inside `resources/views/app.html` using `middleware.stateful_api()`.
@@ -11,7 +11,7 @@ Self-hosted extension mirror and administration server for CartoRidge (`../Carto
 
 ## WHY
 
-Manage, validate, version, and serve signed CartoRidge `.zip` map extensions over the `react-native-extended` Repository Index v1 protocol with strict cookie sessions and mandatory Google Authenticator (TOTP) 2FA—no email or phone dependencies.
+Manage, validate, version, and serve signed react-native-extended `.zip` map extensions over the `react-native-extended` Repository Index v1 protocol with strict cookie sessions and mandatory Google Authenticator (TOTP) 2FA—no email or phone dependencies.
 
 ## HOW
 

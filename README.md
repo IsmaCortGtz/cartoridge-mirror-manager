@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="./assets/logo.svg" width="120" height="120" alt="CartoRidge Mirror Manager logo" />
+<img src="./assets/logo.svg" width="120" height="120" alt="RN-Extended Mirror Manager logo" />
 
-# CartoRidge Mirror Manager
+# RN-Extended Mirror Manager
 
-**Self-hosted extension repository mirror and admin console for CartoRidge, powered by Laravel for Rust, SQLite, and SolidJS.**
+**Self-hosted extension repository mirror and admin console for react-native-extended, powered by Laravel for Rust, SQLite, and SolidJS.**
 
 [![Docker](https://img.shields.io/badge/GHCR-amd64%20%7C%20arm64-2496ED.svg?style=flat-square&logo=docker)](./docs/docker.md)
 [![Rust](https://img.shields.io/badge/Rust-1.99%2B-orange.svg?style=flat-square&logo=rust)](https://www.rust-lang.org/)
@@ -25,7 +25,7 @@
 - **Self-hosted SQLite & Laravel Storage**: Single binary using SQLite (WAL mode) for data, sessions, cache, and queues plus Laravel Storage for `.zip` archives and assets.
 - **Username + Mandatory TOTP 2FA**: Username-only accounts protected by passwords, Google Authenticator-compatible TOTP 2FA, and single-use recovery codes—zero email or phone dependencies.
 - **Strict Cookie Authentication**: Encrypted server-side database sessions, `HttpOnly`, `SameSite=Strict`, CSRF verification, and `Secure` cookies over HTTPS.
-- **CartoRidge Mirror Compatibility**: Serves `react-native-extended` Repository Index v1 (`schemaVersion: 1`) catalogs and SHA-256 verified `.zip` extension streams under `/mirror` (public or token-protected per mirror).
+- **react-native-extended Mirror Compatibility**: Serves `react-native-extended` Repository Index v1 (`schemaVersion: 1`) catalogs and SHA-256 verified `.zip` extension streams under `/mirror` (public or token-protected per mirror).
 - **SolidJS + TypeScript Console**: Modern, fast admin SPA built with SolidJS v1 LTS, `@solidjs/router`, Tailwind CSS v4, and Vite Plus.
 - **Live Human Documentation**: Guides in [`docs/`](./docs/) serve as the single source of truth and render live inside the app at `/docs`.
 
@@ -33,7 +33,7 @@
 
 ```mermaid
 flowchart LR
-    App["CartoRidge Mobile App"] -->|"/mirror/..."| Nginx["Nginx Cache (Optional)"]
+    App["react-native-extended Mobile App"] -->|"/mirror/..."| Nginx["Nginx Cache (Optional)"]
     Admin["Operator Browser"] -->|"/ , /docs , /api/*"| Nginx
     Nginx --> Server["Laravel for Rust (0.7)"]
     Server --> SQLite["SQLite (WAL)"]
@@ -49,7 +49,7 @@ export PORT=8080
 export APP_URL="http://localhost:8080"
 
 docker compose -f docker/compose.nginx.yml up -d
-docker compose -f docker/compose.nginx.yml exec app /app/cartoridge-mirror-manager admin:create
+docker compose -f docker/compose.nginx.yml exec app /app/rn-extended-mirror-manager admin:create
 ```
 
 See [docs/docker.md](./docs/docker.md) for direct HTTP on custom ports, HTTPS/TLS (`443` / `8443`), Nginx cache verification, volumes, and backups.
@@ -96,4 +96,4 @@ Agent rules, technical specs, plans, and audit logs live under [`AGENTS.md`](./A
 
 ## License
 
-CartoRidge Mirror Manager is free software licensed under the **GNU General Public License v3.0** (`GPL-3.0-only`). See [LICENSE](./LICENSE) for the full text.
+RN-Extended Mirror Manager is free software licensed under the **GNU General Public License v3.0** (`GPL-3.0-only`). See [LICENSE](./LICENSE) for the full text.

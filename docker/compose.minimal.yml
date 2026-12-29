@@ -1,6 +1,6 @@
 services:
     app:
-        image: ${IMAGE:-ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest}
+        image: ${IMAGE:-ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest}
         restart: unless-stopped
         ports:
             - '${PORT:-8080}:8000'

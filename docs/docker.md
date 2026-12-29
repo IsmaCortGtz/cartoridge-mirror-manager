@@ -1,9 +1,9 @@
 # Docker & Compose
 
-CartoRidge Mirror Manager publishes a minimal, multi-architecture container image to GitHub Container Registry (GHCR). The application image runs a single non-root Rust binary without Node.js, Cargo, or Nginx baked in.
+RN-Extended Mirror Manager publishes a minimal, multi-architecture container image to GitHub Container Registry (GHCR). The application image runs a single non-root Rust binary without Node.js, Cargo, or Nginx baked in.
 
 ```text
-ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest
+ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest
 ```
 
 > [!TIP]
@@ -31,20 +31,20 @@ Run the container on a custom host port (`8080` -> container `8000`) with a pers
 
 ```sh
 docker run -d \
-  --name cartoridge-mirror \
+  --name rn-extended-mirror \
   --restart unless-stopped \
   -p 8080:8000 \
   -e APP_KEY="base64:REPLACE_WITH_GENERATED_KEY" \
   -e APP_URL="http://localhost:8080" \
   -e SESSION_SECURE_COOKIE="false" \
-  -v cartoridge_mirror_data:/app/storage/app \
-  ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest
+  -v rn_extended_mirror_data:/app/storage/app \
+  ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest
 ```
 
 Bootstrap the first administrator account (there is no public signup route):
 
 ```sh
-docker exec -it cartoridge-mirror /app/cartoridge-mirror-manager admin:create
+docker exec -it rn-extended-mirror /app/rn-extended-mirror-manager admin:create
 ```
 
 Verify the server is live:
@@ -103,7 +103,7 @@ Save as `compose.yml` (or use `docker/compose.minimal.yml` from the repository):
 ```yaml
 services:
   app:
-    image: ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest
+    image: ghcr.io/ismacortgtz/rn-extended-mirror-manager:latest
     restart: unless-stopped
     ports:
       - "${PORT:-8080}:8000"
@@ -133,7 +133,7 @@ export PORT=9090
 export APP_URL="http://localhost:9090"
 
 docker compose up -d
-docker compose exec app /app/cartoridge-mirror-manager admin:create
+docker compose exec app /app/rn-extended-mirror-manager admin:create
 ```
 
 ### Scenario 2 — Nginx Mirror Cache (HTTP)
@@ -149,7 +149,7 @@ export PORT=8080
 export APP_URL="http://localhost:8080"
 
 docker compose -f compose.nginx.yml up -d
-docker compose -f compose.nginx.yml exec app /app/cartoridge-mirror-manager admin:create
+docker compose -f compose.nginx.yml exec app /app/rn-extended-mirror-manager admin:create
 ```
 
 #### Verifying Nginx Cache Behavior
@@ -198,7 +198,7 @@ export APP_URL="http://100.64.0.10:8080"
 export APP_HOST_HEADER="100.64.0.10:8080"
 
 docker compose -f compose.split-ports.yml up -d
-docker compose -f compose.split-ports.yml exec app /app/cartoridge-mirror-manager admin:create
+docker compose -f compose.split-ports.yml exec app /app/rn-extended-mirror-manager admin:create
 ```
 
 > [!IMPORTANT]
@@ -243,7 +243,7 @@ export APP_URL="https://mirror.example.com:8443"
 export CERTS_DIR=./certs
 
 docker compose -f compose.nginx-tls.yml up -d
-docker compose -f compose.nginx-tls.yml exec app /app/cartoridge-mirror-manager admin:create
+docker compose -f compose.nginx-tls.yml exec app /app/rn-extended-mirror-manager admin:create
 ```
 
 > [!TIP]
@@ -295,14 +295,14 @@ docker run --rm \
 ## Building Locally (`x86_64` or `arm64`)
 
 ```sh
-docker build -t cartoridge-mirror-manager:local .
+docker build -t rn-extended-mirror-manager:local .
 ```
 
 ## Publishing the GHCR Package as Public (Maintainers)
 
-GitHub Container Registry creates newly pushed packages as **private** by default. After the first workflow run pushes `ghcr.io/ismacortgtz/cartoridge-mirror-manager`:
+GitHub Container Registry creates newly pushed packages as **private** by default. After the first workflow run pushes `ghcr.io/ismacortgtz/rn-extended-mirror-manager`:
 
-1. Open your GitHub repository -> **Packages** -> `cartoridge-mirror-manager`.
+1. Open your GitHub repository -> **Packages** -> `rn-extended-mirror-manager`.
 2. Open **Package settings** (right sidebar).
 3. Under **Danger Zone**, click **Change visibility** -> select **Public** and confirm.
 4. Verify the repository is linked under **Manage Actions access** so `docker-amd64.yml`, `docker-arm64.yml`, and `docker-manifest.yml` can push updates with `GITHUB_TOKEN`.
