@@ -21,14 +21,19 @@ export const MirrorsPage: Component = () => {
     const [newSlug, setNewSlug] = createSignal('');
     const [newName, setNewName] = createSignal('');
     const [newPublicUrl, setNewPublicUrl] = createSignal('');
+    const [newSchemaMode, setNewSchemaMode] = createSignal<'none' | 'json_schema'>('none');
+    const [newManifestSchema, setNewManifestSchema] = createSignal('');
     const [newAccessMode, setNewAccessMode] = createSignal<'public' | 'token'>('public');
     const [newIsDefault, setNewIsDefault] = createSignal(false);
     const [newAllowUnsigned, setNewAllowUnsigned] = createSignal(true);
     const [newDefaultSign, setNewDefaultSign] = createSignal(false);
 
-    // Edit selected mirror public URL
+    // Edit selected mirror settings
     const [editPublicUrl, setEditPublicUrl] = createSignal('');
     const [savingPublicUrl, setSavingPublicUrl] = createSignal(false);
+    const [editSchemaMode, setEditSchemaMode] = createSignal<'none' | 'json_schema'>('none');
+    const [editManifestSchema, setEditManifestSchema] = createSignal('');
+    const [savingSchema, setSavingSchema] = createSignal(false);
 
     // Signing key form
     const [keyLabel, setKeyLabel] = createSignal('');
@@ -58,6 +63,8 @@ export const MirrorsPage: Component = () => {
         setSelectedMirrorId(mirrorId);
         const target = (mirrorList ?? mirrors()).find((m) => m.id === mirrorId);
         setEditPublicUrl(target?.public_url ?? '');
+        setEditSchemaMode(target?.manifest_schema ? 'json_schema' : 'none');
+        setEditManifestSchema(target?.manifest_schema ?? '');
         setError(null);
         try {
             const keyRes = await apiRequest<{ signing_keys: SigningKeySummary[] }>(
@@ -112,6 +119,7 @@ export const MirrorsPage: Component = () => {
                     slug: newSlug().trim().toLowerCase(),
                     name: newName().trim(),
                     public_url: newPublicUrl().trim() || null,
+                    manifest_schema: newSchemaMode() === 'json_schema' ? newManifestSchema().trim() || null : null,
                     access_mode: newAccessMode(),
                     is_default: newIsDefault(),
                     allow_unsigned_uploads: newAllowUnsigned(),
@@ -121,6 +129,8 @@ export const MirrorsPage: Component = () => {
             setNewSlug('');
             setNewName('');
             setNewPublicUrl('');
+            setNewSchemaMode('none');
+            setNewManifestSchema('');
             setNewIsDefault(false);
             if (res.plain_read_token) {
                 setPlainToken(res.plain_read_token);
@@ -153,6 +163,30 @@ export const MirrorsPage: Component = () => {
             if (err instanceof ApiError) setError(err.firstError());
         } finally {
             setSavingPublicUrl(false);
+        }
+    };
+
+    const handleUpdateManifestSchema = async (event: Event) => {
+        event.preventDefault();
+        const mirrorId = selectedMirrorId();
+        if (!mirrorId) return;
+        setError(null);
+        setNotice(null);
+        setSavingSchema(true);
+        try {
+            const schemaValue = editSchemaMode() === 'json_schema' ? editManifestSchema().trim() || null : null;
+            await apiRequest(`/api/admin/mirrors/${mirrorId}`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    manifest_schema: schemaValue,
+                }),
+            });
+            setNotice(schemaValue ? 'Updated manifest JSON Schema.' : 'Manifest validation set to None.');
+            await loadMirrors();
+        } catch (err) {
+            if (err instanceof ApiError) setError(err.firstError());
+        } finally {
+            setSavingSchema(false);
         }
     };
 
@@ -301,6 +335,23 @@ export const MirrorsPage: Component = () => {
                                     class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 outline-none focus:border-teal-400"
                                 />
                                 <select
+                                    value={newSchemaMode()}
+                                    onChange={(e) => setNewSchemaMode(e.currentTarget.value as 'none' | 'json_schema')}
+                                    class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
+                                >
+                                    <option value="none">Manifest schema: None (any extension)</option>
+                                    <option value="json_schema">Manifest schema: Custom JSON Schema</option>
+                                </select>
+                                <Show when={newSchemaMode() === 'json_schema'}>
+                                    <textarea
+                                        rows={4}
+                                        placeholder='{"type": "object", "required": ["id", "metadata"]}'
+                                        value={newManifestSchema()}
+                                        onInput={(e) => setNewManifestSchema(e.currentTarget.value)}
+                                        class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-teal-400"
+                                    />
+                                </Show>
+                                <select
                                     value={newAccessMode()}
                                     onChange={(e) => setNewAccessMode(e.currentTarget.value as 'public' | 'token')}
                                     class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100"
@@ -418,6 +469,50 @@ export const MirrorsPage: Component = () => {
                                             Overrides the base URL used in <code>repository.json</code> download links
                                             (leave empty to use the request origin).
                                         </p>
+
+                                        <form
+                                            onSubmit={handleUpdateManifestSchema}
+                                            class="mt-4 flex flex-col gap-2 border-t border-slate-800 pt-4"
+                                        >
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <label class="text-xs font-medium text-slate-300">
+                                                    Manifest validation
+                                                </label>
+                                                <select
+                                                    value={editSchemaMode()}
+                                                    onChange={(e) =>
+                                                        setEditSchemaMode(
+                                                            e.currentTarget.value as 'none' | 'json_schema',
+                                                        )
+                                                    }
+                                                    class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100"
+                                                >
+                                                    <option value="none">None (any react-native-extended)</option>
+                                                    <option value="json_schema">Custom JSON Schema</option>
+                                                </select>
+                                            </div>
+                                            <Show when={editSchemaMode() === 'json_schema'}>
+                                                <textarea
+                                                    rows={6}
+                                                    placeholder='{"type": "object", "required": ["id", "metadata"]}'
+                                                    value={editManifestSchema()}
+                                                    onInput={(e) => setEditManifestSchema(e.currentTarget.value)}
+                                                    class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 outline-none focus:border-teal-400"
+                                                />
+                                            </Show>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-[11px] text-slate-500">
+                                                    Validates the full <code>manifest.json</code> on new uploads only.
+                                                </span>
+                                                <button
+                                                    type="submit"
+                                                    disabled={savingSchema()}
+                                                    class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700 disabled:opacity-50"
+                                                >
+                                                    {savingSchema() ? 'Saving…' : 'Save schema'}
+                                                </button>
+                                            </div>
+                                        </form>
                                     </Show>
                                 </section>
 

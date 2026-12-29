@@ -288,14 +288,32 @@ export const PackagesPage: Component = () => {
                                                 return (
                                                     <tr class="transition hover:bg-slate-800/40">
                                                         <td class="px-4 py-3">
-                                                            <A
-                                                                href={`/admin/packages/${ext.id}`}
-                                                                class="font-medium text-slate-100 hover:text-teal-300"
-                                                            >
-                                                                {ext.name}
-                                                            </A>
-                                                            <div class="font-mono text-xs text-sky-300">
-                                                                {ext.extension_id}
+                                                            <div class="flex items-center gap-3">
+                                                                <Show
+                                                                    when={ext.icon_path}
+                                                                    fallback={
+                                                                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-xs font-semibold uppercase text-teal-300">
+                                                                            {ext.name.slice(0, 2)}
+                                                                        </div>
+                                                                    }
+                                                                >
+                                                                    <img
+                                                                        src={`/api/admin/extensions/${ext.id}/icon`}
+                                                                        alt={ext.name}
+                                                                        class="h-9 w-9 shrink-0 rounded-lg border border-slate-800 bg-slate-950 object-cover"
+                                                                    />
+                                                                </Show>
+                                                                <div class="min-w-0">
+                                                                    <A
+                                                                        href={`/admin/packages/${ext.id}`}
+                                                                        class="font-medium text-slate-100 hover:text-teal-300"
+                                                                    >
+                                                                        {ext.name}
+                                                                    </A>
+                                                                    <div class="truncate font-mono text-xs text-sky-300">
+                                                                        {ext.extension_id}
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </td>
                                                         <td class="px-4 py-3">

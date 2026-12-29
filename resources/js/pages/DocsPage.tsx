@@ -199,8 +199,8 @@ export const DocsPage: Component = () => {
                             Menu
                         </button>
                         <A href="/" class="flex items-center gap-2 text-sm font-semibold text-slate-50">
-                            <span class="inline-block h-2.5 w-2.5 rounded-full bg-teal-400" />
-                            CartoRidge Mirror Manager
+                            <img src="/logo.svg" alt="RN-Extended Mirror Manager" class="h-6 w-6 rounded-md" />
+                            RN-Extended Mirror Manager
                         </A>
                         <span class="text-slate-600">/</span>
                         <span class="text-sm font-medium text-teal-300">Docs</span>

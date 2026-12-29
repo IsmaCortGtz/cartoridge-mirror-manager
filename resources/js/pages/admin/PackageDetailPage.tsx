@@ -215,54 +215,70 @@ export const PackageDetailPage: Component = () => {
                         <>
                             <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-6">
                                 <div class="flex flex-wrap items-start justify-between gap-4">
-                                    <div class="min-w-0">
-                                        <div class="flex flex-wrap items-center gap-2.5">
-                                            <h1 class="text-2xl font-semibold tracking-tight text-slate-50">
-                                                {ext().name}
-                                            </h1>
-                                            <span
-                                                class={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                                                    ext().published
-                                                        ? 'bg-emerald-500/15 text-emerald-300'
-                                                        : 'bg-slate-800 text-slate-400'
-                                                }`}
-                                            >
-                                                {ext().published ? 'Published' : 'Hidden'}
-                                            </span>
-                                            <Show when={mirror()}>
-                                                {(m) => (
-                                                    <span class="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200">
-                                                        {m().name} (/{m().slug})
-                                                    </span>
-                                                )}
-                                            </Show>
-                                        </div>
-                                        <p class="mt-1 font-mono text-xs text-sky-300">{ext().extension_id}</p>
-                                        <Show when={ext().description}>
-                                            <p class="mt-3 max-w-2xl text-sm text-slate-300">{ext().description}</p>
+                                    <div class="flex min-w-0 items-start gap-4">
+                                        <Show
+                                            when={ext().icon_path}
+                                            fallback={
+                                                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-lg font-semibold uppercase text-teal-300">
+                                                    {ext().name.slice(0, 2)}
+                                                </div>
+                                            }
+                                        >
+                                            <img
+                                                src={`/api/admin/extensions/${ext().id}/icon`}
+                                                alt={ext().name}
+                                                class="h-14 w-14 shrink-0 rounded-xl border border-slate-800 bg-slate-950 object-cover"
+                                            />
                                         </Show>
-                                        <div class="mt-3 flex flex-wrap gap-4 text-xs text-slate-400">
-                                            <span>Author: {ext().author ?? '-'}</span>
-                                            <span>License: {ext().license ?? '-'}</span>
-                                            <span>
-                                                Total downloads:{' '}
-                                                <span class="font-semibold text-cyan-300">
-                                                    {releases().reduce(
-                                                        (sum, release) => sum + (release.downloads_count ?? 0),
-                                                        0,
-                                                    )}
-                                                </span>
-                                            </span>
-                                            <Show when={ext().homepage}>
-                                                <a
-                                                    href={ext().homepage ?? '#'}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    class="text-teal-300 hover:underline"
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2.5">
+                                                <h1 class="text-2xl font-semibold tracking-tight text-slate-50">
+                                                    {ext().name}
+                                                </h1>
+                                                <span
+                                                    class={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                                                        ext().published
+                                                            ? 'bg-emerald-500/15 text-emerald-300'
+                                                            : 'bg-slate-800 text-slate-400'
+                                                    }`}
                                                 >
-                                                    Homepage ↗
-                                                </a>
+                                                    {ext().published ? 'Published' : 'Hidden'}
+                                                </span>
+                                                <Show when={mirror()}>
+                                                    {(m) => (
+                                                        <span class="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200">
+                                                            {m().name} (/{m().slug})
+                                                        </span>
+                                                    )}
+                                                </Show>
+                                            </div>
+                                            <p class="mt-1 font-mono text-xs text-sky-300">{ext().extension_id}</p>
+                                            <Show when={ext().description}>
+                                                <p class="mt-3 max-w-2xl text-sm text-slate-300">{ext().description}</p>
                                             </Show>
+                                            <div class="mt-3 flex flex-wrap gap-4 text-xs text-slate-400">
+                                                <span>Author: {ext().author ?? '-'}</span>
+                                                <span>License: {ext().license ?? '-'}</span>
+                                                <span>
+                                                    Total downloads:{' '}
+                                                    <span class="font-semibold text-cyan-300">
+                                                        {releases().reduce(
+                                                            (sum, release) => sum + (release.downloads_count ?? 0),
+                                                            0,
+                                                        )}
+                                                    </span>
+                                                </span>
+                                                <Show when={ext().homepage}>
+                                                    <a
+                                                        href={ext().homepage ?? '#'}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        class="text-teal-300 hover:underline"
+                                                    >
+                                                        Homepage ↗
+                                                    </a>
+                                                </Show>
+                                            </div>
                                         </div>
                                     </div>
 

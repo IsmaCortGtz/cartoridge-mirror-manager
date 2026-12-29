@@ -23,8 +23,8 @@ const HomeShell: Component = () => {
 
             <div class="flex flex-col gap-3">
                 <div class="flex items-center gap-4">
-                    <img src="/logo.svg" alt="CartoRidge Mirror Manager" class="h-12 w-12 shrink-0 rounded-xl" />
-                    <h1 class="text-4xl font-semibold tracking-tight text-slate-50">CartoRidge Mirror Manager</h1>
+                    <img src="/logo.svg" alt="RN-Extended Mirror Manager" class="h-12 w-12 shrink-0 rounded-xl" />
+                    <h1 class="text-4xl font-semibold tracking-tight text-slate-50">RN-Extended Mirror Manager</h1>
                 </div>
                 <p class="max-w-2xl text-base leading-relaxed text-slate-300">
                     Self-hosted extension mirror and administration server built with Laravel for Rust, SQLite, Laravel
@@ -55,8 +55,9 @@ const HomeShell: Component = () => {
                 <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
                     <h2 class="text-sm font-semibold text-amber-300">Mirror Endpoints</h2>
                     <p class="mt-1 text-sm text-slate-400">
-                        CartoRidge <code class="text-slate-200">repository.json</code> and archive streams are live
-                        under <code class="text-slate-200">/mirror</code>.
+                        Standard <code class="text-slate-200">react-native-extended</code>{' '}
+                        <code class="text-slate-200">repository.json</code> and archive streams are live under{' '}
+                        <code class="text-slate-200">/mirror</code>.
                     </p>
                 </section>
             </div>
@@ -71,7 +72,7 @@ const NotFoundPage: Component = () => {
                 404
             </span>
             <h1 class="text-3xl font-semibold tracking-tight text-slate-50">Page not found</h1>
-            <p class="text-sm text-slate-400">The requested route does not exist in CartoRidge Mirror Manager.</p>
+            <p class="text-sm text-slate-400">The requested route does not exist in RN-Extended Mirror Manager.</p>
             <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
                 <A
                     href="/"

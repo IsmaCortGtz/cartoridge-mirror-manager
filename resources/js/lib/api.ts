@@ -15,6 +15,7 @@ export interface Mirror {
     name: string;
     description: string | null;
     public_url: string | null;
+    manifest_schema: string | null;
     is_default: boolean;
     access_mode: 'public' | 'token';
     read_token_header: string;

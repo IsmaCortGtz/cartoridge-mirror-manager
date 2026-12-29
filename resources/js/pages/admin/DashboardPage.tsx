@@ -82,10 +82,18 @@ export const DashboardPage: Component = () => {
                     </div>
 
                     <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                        <h2 class="text-base font-semibold text-slate-100">CartoRidge Mirror URLs</h2>
+                        <h2 class="text-base font-semibold text-slate-100">Mirror Repository URLs</h2>
                         <p class="mt-1 text-xs text-slate-400">
-                            Add any <code class="text-slate-200">repository.json</code> URL below to CartoRidge to
-                            subscribe to its extensions.
+                            Add any <code class="text-slate-200">repository.json</code> URL below to your{' '}
+                            <a
+                                href="https://github.com/IsmaCortGtz/react-native-extended"
+                                target="_blank"
+                                rel="noreferrer"
+                                class="text-teal-300 underline"
+                            >
+                                react-native-extended
+                            </a>{' '}
+                            client to subscribe to its extensions.
                         </p>
 
                         <Show
