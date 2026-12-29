@@ -1,0 +1,22 @@
+services:
+    app:
+        image: ${IMAGE:-ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest}
+        restart: unless-stopped
+        ports:
+            - '${PORT:-8080}:8000'
+        environment:
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_KEY: ${APP_KEY:?Set APP_KEY (generate with openssl rand -base64 32 prefixed with base64:)}
+            APP_URL: ${APP_URL:-http://localhost:8080}
+            AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+            SESSION_DRIVER: database
+            SESSION_ENCRYPT: 'true'
+            SESSION_HTTP_ONLY: 'true'
+            SESSION_SAME_SITE: strict
+            SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+        volumes:
+            - mirror_data:/app/storage/app
+
+volumes:
+    mirror_data:
