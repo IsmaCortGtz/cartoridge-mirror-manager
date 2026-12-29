@@ -20,10 +20,15 @@ export const MirrorsPage: Component = () => {
     // Create mirror form
     const [newSlug, setNewSlug] = createSignal('');
     const [newName, setNewName] = createSignal('');
+    const [newPublicUrl, setNewPublicUrl] = createSignal('');
     const [newAccessMode, setNewAccessMode] = createSignal<'public' | 'token'>('public');
     const [newIsDefault, setNewIsDefault] = createSignal(false);
     const [newAllowUnsigned, setNewAllowUnsigned] = createSignal(true);
     const [newDefaultSign, setNewDefaultSign] = createSignal(false);
+
+    // Edit selected mirror public URL
+    const [editPublicUrl, setEditPublicUrl] = createSignal('');
+    const [savingPublicUrl, setSavingPublicUrl] = createSignal(false);
 
     // Signing key form
     const [keyLabel, setKeyLabel] = createSignal('');
@@ -49,22 +54,10 @@ export const MirrorsPage: Component = () => {
         }
     };
 
-    const loadMirrors = async () => {
-        try {
-            const res = await apiRequest<{ mirrors: Mirror[] }>('/api/admin/mirrors');
-            setMirrors(res.mirrors);
-            if (res.mirrors.length > 0 && !selectedMirrorId()) {
-                await selectMirror(res.mirrors[0].id);
-            } else if (selectedMirrorId()) {
-                await selectMirror(selectedMirrorId()!);
-            }
-        } catch (err) {
-            if (err instanceof ApiError) setError(err.firstError());
-        }
-    };
-
-    const selectMirror = async (mirrorId: number) => {
+    const selectMirror = async (mirrorId: number, mirrorList?: Mirror[]) => {
         setSelectedMirrorId(mirrorId);
+        const target = (mirrorList ?? mirrors()).find((m) => m.id === mirrorId);
+        setEditPublicUrl(target?.public_url ?? '');
         setError(null);
         try {
             const keyRes = await apiRequest<{ signing_keys: SigningKeySummary[] }>(
@@ -76,17 +69,34 @@ export const MirrorsPage: Component = () => {
         }
     };
 
+    const loadMirrors = async () => {
+        try {
+            const res = await apiRequest<{ mirrors: Mirror[] }>('/api/admin/mirrors');
+            setMirrors(res.mirrors);
+            if (res.mirrors.length > 0 && !selectedMirrorId()) {
+                await selectMirror(res.mirrors[0].id, res.mirrors);
+            } else if (selectedMirrorId()) {
+                await selectMirror(selectedMirrorId()!, res.mirrors);
+            }
+        } catch (err) {
+            if (err instanceof ApiError) setError(err.firstError());
+        }
+    };
+
     onMount(() => {
         void loadMirrors();
     });
 
     const selectedMirror = () => mirrors().find((m) => m.id === selectedMirrorId()) ?? null;
 
-    const mirrorUrl = (slug: string) => `${window.location.origin}/mirror/${slug}/repository.json`;
+    const mirrorUrl = (mirror: Mirror) => {
+        const origin = mirror.public_url?.replace(/\/+$/, '') || window.location.origin;
+        return `${origin}/mirror/${mirror.slug}/repository.json`;
+    };
 
-    const copyUrl = async (slug: string) => {
-        await navigator.clipboard.writeText(mirrorUrl(slug));
-        setCopiedSlug(slug);
+    const copyUrl = async (mirror: Mirror) => {
+        await navigator.clipboard.writeText(mirrorUrl(mirror));
+        setCopiedSlug(mirror.slug);
         setTimeout(() => setCopiedSlug(null), 1800);
     };
 
@@ -101,6 +111,7 @@ export const MirrorsPage: Component = () => {
                 body: JSON.stringify({
                     slug: newSlug().trim().toLowerCase(),
                     name: newName().trim(),
+                    public_url: newPublicUrl().trim() || null,
                     access_mode: newAccessMode(),
                     is_default: newIsDefault(),
                     allow_unsigned_uploads: newAllowUnsigned(),
@@ -109,6 +120,7 @@ export const MirrorsPage: Component = () => {
             });
             setNewSlug('');
             setNewName('');
+            setNewPublicUrl('');
             setNewIsDefault(false);
             if (res.plain_read_token) {
                 setPlainToken(res.plain_read_token);
@@ -118,6 +130,29 @@ export const MirrorsPage: Component = () => {
             await selectMirror(res.mirror.id);
         } catch (err) {
             if (err instanceof ApiError) setError(err.firstError());
+        }
+    };
+
+    const handleUpdatePublicUrl = async (event: Event) => {
+        event.preventDefault();
+        const mirrorId = selectedMirrorId();
+        if (!mirrorId) return;
+        setError(null);
+        setNotice(null);
+        setSavingPublicUrl(true);
+        try {
+            await apiRequest(`/api/admin/mirrors/${mirrorId}`, {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    public_url: editPublicUrl().trim() || null,
+                }),
+            });
+            setNotice('Updated public URL.');
+            await loadMirrors();
+        } catch (err) {
+            if (err instanceof ApiError) setError(err.firstError());
+        } finally {
+            setSavingPublicUrl(false);
         }
     };
 
@@ -258,6 +293,13 @@ export const MirrorsPage: Component = () => {
                                     onInput={(e) => setNewName(e.currentTarget.value)}
                                     class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 outline-none focus:border-teal-400"
                                 />
+                                <input
+                                    type="url"
+                                    placeholder="Public URL (optional, e.g. https://mirror.example.com)"
+                                    value={newPublicUrl()}
+                                    onInput={(e) => setNewPublicUrl(e.currentTarget.value)}
+                                    class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 outline-none focus:border-teal-400"
+                                />
                                 <select
                                     value={newAccessMode()}
                                     onChange={(e) => setNewAccessMode(e.currentTarget.value as 'public' | 'token')}
@@ -342,15 +384,41 @@ export const MirrorsPage: Component = () => {
                                     </div>
 
                                     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 px-4 py-2.5">
-                                        <code class="truncate text-xs text-sky-300">{mirrorUrl(mirror().slug)}</code>
+                                        <code class="truncate text-xs text-sky-300">{mirrorUrl(mirror())}</code>
                                         <button
                                             type="button"
-                                            onClick={() => void copyUrl(mirror().slug)}
+                                            onClick={() => void copyUrl(mirror())}
                                             class="rounded border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800"
                                         >
                                             {copiedSlug() === mirror().slug ? 'Copied!' : 'Copy URL'}
                                         </button>
                                     </div>
+
+                                    <Show when={isAdmin()}>
+                                        <form
+                                            onSubmit={handleUpdatePublicUrl}
+                                            class="mt-3 flex flex-wrap items-center gap-2"
+                                        >
+                                            <input
+                                                type="url"
+                                                placeholder="Public URL override (e.g. https://mirror.example.com)"
+                                                value={editPublicUrl()}
+                                                onInput={(e) => setEditPublicUrl(e.currentTarget.value)}
+                                                class="min-w-[240px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-100 outline-none focus:border-teal-400"
+                                            />
+                                            <button
+                                                type="submit"
+                                                disabled={savingPublicUrl()}
+                                                class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-700 disabled:opacity-50"
+                                            >
+                                                {savingPublicUrl() ? 'Saving…' : 'Save'}
+                                            </button>
+                                        </form>
+                                        <p class="mt-1.5 text-[11px] text-slate-500">
+                                            Overrides the base URL used in <code>repository.json</code> download links
+                                            (leave empty to use the request origin).
+                                        </p>
+                                    </Show>
                                 </section>
 
                                 <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">

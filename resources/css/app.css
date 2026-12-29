@@ -13,6 +13,11 @@
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
 
+.doc-content {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
 .doc-content h1 {
     margin-bottom: 1rem;
     font-size: 2rem;
@@ -88,6 +93,61 @@
     color: #67e8f9;
 }
 
+.doc-code-block {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid #1e293b;
+    background-color: #020617;
+}
+
+.doc-code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid #1e293b;
+    background-color: rgb(15 23 42 / 0.85);
+    padding: 0.45rem 0.75rem 0.45rem 1rem;
+}
+
+.doc-code-lang {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.doc-copy-btn {
+    border: 1px solid #334155;
+    border-radius: 0.375rem;
+    background-color: transparent;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition:
+        border-color 150ms ease,
+        color 150ms ease,
+        background-color 150ms ease;
+}
+
+.doc-copy-btn:hover {
+    border-color: rgb(45 212 191 / 0.6);
+    background-color: rgb(45 212 191 / 0.1);
+    color: #5eead4;
+}
+
+.doc-copy-btn[data-copied='true'] {
+    border-color: rgb(45 212 191 / 0.7);
+    background-color: rgb(45 212 191 / 0.15);
+    color: #2dd4bf;
+}
+
 .doc-content pre {
     margin-top: 1rem;
     margin-bottom: 1rem;
@@ -98,31 +158,64 @@
     padding: 1rem;
 }
 
+.doc-content .doc-code-block pre {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+}
+
 .doc-content pre code {
     background-color: transparent;
     padding: 0;
     color: #e2e8f0;
+    font-size: 0.85rem;
+    line-height: 1.65;
+}
+
+.doc-table-wrap {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid #1e293b;
 }
 
 .doc-content table {
-    margin-top: 1rem;
-    margin-bottom: 1rem;
+    margin: 0;
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    word-break: normal;
 }
 
 .doc-content th,
 .doc-content td {
-    border: 1px solid #1e293b;
-    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid #1e293b;
+    border-right: 1px solid #1e293b;
+    padding: 0.65rem 0.85rem;
     text-align: left;
+    vertical-align: top;
+}
+
+.doc-content th:last-child,
+.doc-content td:last-child {
+    border-right: 0;
+}
+
+.doc-content tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.doc-content tbody tr:nth-child(even) td {
+    background-color: rgb(15 23 42 / 0.35);
 }
 
 .doc-content th {
     background-color: #0f172a;
     font-weight: 600;
     color: #e2e8f0;
+    white-space: nowrap;
 }
 
 .doc-content td {
@@ -137,4 +230,69 @@
     padding: 0.75rem 1rem;
     border-radius: 0 0.5rem 0.5rem 0;
     color: #cbd5e1;
+}
+
+.doc-content blockquote.doc-callout {
+    border-radius: 0 0.75rem 0.75rem 0;
+    padding: 0.85rem 1.1rem;
+}
+
+.doc-content blockquote.doc-callout p:first-of-type {
+    margin-top: 0.35rem;
+}
+
+.doc-content blockquote.doc-callout p:last-child {
+    margin-bottom: 0;
+}
+
+.doc-callout-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.doc-content blockquote.doc-callout-note {
+    border-left-color: #38bdf8;
+    background-color: rgb(14 165 233 / 0.08);
+}
+
+.doc-content blockquote.doc-callout-note .doc-callout-title {
+    color: #38bdf8;
+}
+
+.doc-content blockquote.doc-callout-tip {
+    border-left-color: #2dd4bf;
+    background-color: rgb(45 212 191 / 0.08);
+}
+
+.doc-content blockquote.doc-callout-tip .doc-callout-title {
+    color: #2dd4bf;
+}
+
+.doc-content blockquote.doc-callout-important {
+    border-left-color: #a78bfa;
+    background-color: rgb(139 92 246 / 0.09);
+}
+
+.doc-content blockquote.doc-callout-important .doc-callout-title {
+    color: #c4b5fd;
+}
+
+.doc-content blockquote.doc-callout-warning {
+    border-left-color: #fbbf24;
+    background-color: rgb(245 158 11 / 0.09);
+}
+
+.doc-content blockquote.doc-callout-warning .doc-callout-title {
+    color: #fbbf24;
+}
+
+.doc-content blockquote.doc-callout-caution {
+    border-left-color: #fb7185;
+    background-color: rgb(244 63 94 / 0.09);
+}
+
+.doc-content blockquote.doc-callout-caution .doc-callout-title {
+    color: #fb7185;
 }

@@ -1,5 +1,5 @@
 import { A, useParams } from '@solidjs/router';
-import { createMemo, createResource, createSignal, For, Show, type Component } from 'solid-js';
+import { createEffect, createMemo, createResource, createSignal, For, Show, type Component } from 'solid-js';
 
 interface DocNavItem {
     slug: string;
@@ -23,6 +23,14 @@ interface DocPayload {
     nav: DocNavItem[];
 }
 
+const CALLOUT_LABELS: Record<string, string> = {
+    note: 'Note',
+    tip: 'Tip',
+    important: 'Important',
+    warning: 'Warning',
+    caution: 'Caution',
+};
+
 async function fetchDoc(slug: string): Promise<DocPayload> {
     const response = await fetch(`/api/docs/${encodeURIComponent(slug)}`, {
         headers: { Accept: 'application/json' },
@@ -35,13 +43,123 @@ async function fetchDoc(slug: string): Promise<DocPayload> {
     return (await response.json()) as DocPayload;
 }
 
+function enhanceDocContent(article: HTMLElement): void {
+    // 1. Wrap tables in horizontal scroll containers so wide cells never overflow sidebars.
+    for (const table of Array.from(article.querySelectorAll('table'))) {
+        if (table.parentElement?.classList.contains('doc-table-wrap')) {
+            continue;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'doc-table-wrap';
+        table.parentNode?.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+    }
+
+    // 2. Wrap code blocks with a language badge and a copy-to-clipboard button.
+    for (const pre of Array.from(article.querySelectorAll('pre'))) {
+        if (pre.parentElement?.classList.contains('doc-code-block')) {
+            continue;
+        }
+        const code = pre.querySelector('code');
+        const langMatch = code?.className.match(/language-([a-z0-9_-]+)/i);
+        const lang = langMatch ? langMatch[1].toLowerCase() : 'code';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'doc-code-block';
+
+        const header = document.createElement('div');
+        header.className = 'doc-code-header';
+
+        const langSpan = document.createElement('span');
+        langSpan.className = 'doc-code-lang';
+        langSpan.textContent = lang;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'doc-copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', `Copy ${lang} snippet`);
+
+        let resetTimer: number | undefined;
+        copyBtn.addEventListener('click', () => {
+            const text = code?.textContent ?? pre.textContent ?? '';
+            void navigator.clipboard.writeText(text).then(() => {
+                copyBtn.textContent = 'Copied!';
+                copyBtn.dataset.copied = 'true';
+                if (resetTimer !== undefined) {
+                    window.clearTimeout(resetTimer);
+                }
+                resetTimer = window.setTimeout(() => {
+                    copyBtn.textContent = 'Copy';
+                    delete copyBtn.dataset.copied;
+                }, 1800);
+            });
+        });
+
+        header.appendChild(langSpan);
+        header.appendChild(copyBtn);
+
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+    }
+
+    // 3. Upgrade GitHub-style alert blockquotes ([!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]).
+    for (const blockquote of Array.from(article.querySelectorAll('blockquote'))) {
+        if (blockquote.classList.contains('doc-callout')) {
+            continue;
+        }
+        const firstP = blockquote.querySelector('p');
+        const firstNode = firstP?.firstChild;
+        if (!firstP || !firstNode || firstNode.nodeType !== Node.TEXT_NODE) {
+            continue;
+        }
+        const raw = firstNode.textContent ?? '';
+        const match = raw.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/);
+        if (!match) {
+            continue;
+        }
+        const kind = match[1].toLowerCase();
+        firstNode.textContent = raw.slice(match[0].length);
+        blockquote.classList.add('doc-callout', `doc-callout-${kind}`);
+
+        const title = document.createElement('div');
+        title.className = 'doc-callout-title';
+        title.textContent = CALLOUT_LABELS[kind] ?? kind;
+        blockquote.insertBefore(title, blockquote.firstChild);
+    }
+}
+
 export const DocsPage: Component = () => {
     const params = useParams<{ slug?: string }>();
     const [search, setSearch] = createSignal('');
     const [sidebarOpen, setSidebarOpen] = createSignal(false);
+    const [copiedMarkdown, setCopiedMarkdown] = createSignal(false);
+    const [articleRef, setArticleRef] = createSignal<HTMLElement | undefined>();
 
     const activeSlug = createMemo(() => params.slug || 'index');
     const [data] = createResource(activeSlug, fetchDoc);
+
+    createEffect(() => {
+        const html = data()?.doc.html;
+        const article = articleRef();
+        if (html && article) {
+            queueMicrotask(() => {
+                enhanceDocContent(article);
+            });
+        }
+    });
+
+    const copyMarkdown = () => {
+        const markdown = data()?.doc.markdown;
+        if (!markdown) {
+            return;
+        }
+        void navigator.clipboard.writeText(markdown).then(() => {
+            setCopiedMarkdown(true);
+            window.setTimeout(() => setCopiedMarkdown(false), 1800);
+        });
+    };
 
     const filteredNav = createMemo(() => {
         const nav = data()?.nav ?? [];
@@ -69,9 +187,9 @@ export const DocsPage: Component = () => {
     const docHref = (slug: string) => (slug === 'index' ? '/docs' : `/docs/${slug}`);
 
     return (
-        <div class="min-h-screen bg-slate-950 text-slate-100">
+        <div class="min-h-screen overflow-x-clip bg-slate-950 text-slate-100">
             <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
-                <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+                <div class="mx-auto flex max-w-[90rem] items-center justify-between gap-4 px-4 py-3 sm:px-6">
                     <div class="flex items-center gap-3">
                         <button
                             type="button"
@@ -88,8 +206,17 @@ export const DocsPage: Component = () => {
                         <span class="text-sm font-medium text-teal-300">Docs</span>
                     </div>
 
-                    <div class="flex items-center gap-3 text-xs text-slate-400">
-                        <span class="hidden sm:inline">Single source: docs/{activeSlug()}.md</span>
+                    <div class="flex items-center gap-2 text-xs text-slate-400 sm:gap-3">
+                        <span class="hidden md:inline">Single source: docs/{activeSlug()}.md</span>
+                        <Show when={data()?.doc.markdown}>
+                            <button
+                                type="button"
+                                onClick={copyMarkdown}
+                                class="rounded-lg border border-slate-700 px-3 py-1.5 font-medium text-slate-200 transition hover:border-teal-500/50 hover:text-teal-300"
+                            >
+                                {copiedMarkdown() ? 'Copied!' : 'Copy Markdown'}
+                            </button>
+                        </Show>
                         <A
                             href="/"
                             class="rounded-lg border border-slate-700 px-3 py-1.5 font-medium text-slate-200 hover:border-teal-500/50 hover:text-teal-300"
@@ -100,9 +227,9 @@ export const DocsPage: Component = () => {
                 </div>
             </header>
 
-            <div class="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)_210px]">
+            <div class="mx-auto grid max-w-[90rem] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)_220px]">
                 <aside
-                    class={`${sidebarOpen() ? 'block' : 'hidden'} lg:block lg:sticky lg:top-20 lg:self-start`}
+                    class={`${sidebarOpen() ? 'block' : 'hidden'} lg:block lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:self-start lg:overflow-y-auto lg:pr-1`}
                     aria-label="Documentation navigation"
                 >
                     <div class="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 lg:border-0 lg:bg-transparent lg:p-0">
@@ -161,14 +288,14 @@ export const DocsPage: Component = () => {
                             {(payload) => (
                                 <>
                                     {/* HTML is rendered server-side by pulldown-cmark with raw HTML escaped. */}
-                                    <article class="doc-content" innerHTML={payload().doc.html} />
+                                    <article ref={setArticleRef} class="doc-content" innerHTML={payload().doc.html} />
 
                                     <div class="mt-12 grid gap-4 border-t border-slate-800 pt-6 sm:grid-cols-2">
                                         <Show when={adjacent().prev} fallback={<div />}>
                                             {(prev) => (
                                                 <A
                                                     href={docHref(prev().slug)}
-                                                    class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 hover:border-teal-500/40"
+                                                    class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 transition hover:border-teal-500/40"
                                                 >
                                                     <span class="block text-xs text-slate-500">Previous</span>
                                                     <span class="mt-1 block text-sm font-medium text-teal-300">
@@ -181,7 +308,7 @@ export const DocsPage: Component = () => {
                                             {(next) => (
                                                 <A
                                                     href={docHref(next().slug)}
-                                                    class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-right hover:border-teal-500/40"
+                                                    class="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-right transition hover:border-teal-500/40"
                                                 >
                                                     <span class="block text-xs text-slate-500">Next</span>
                                                     <span class="mt-1 block text-sm font-medium text-teal-300">
@@ -197,7 +324,10 @@ export const DocsPage: Component = () => {
                     </Show>
                 </main>
 
-                <aside class="hidden lg:block lg:sticky lg:top-20 lg:self-start" aria-label="On this page">
+                <aside
+                    class="hidden lg:block lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:self-start lg:overflow-y-auto lg:pr-1"
+                    aria-label="On this page"
+                >
                     <Show when={(data()?.doc.headings.length ?? 0) > 0}>
                         <div class="flex flex-col gap-2 border-l border-slate-800 pl-4">
                             <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -207,7 +337,7 @@ export const DocsPage: Component = () => {
                                 {(heading) => (
                                     <a
                                         href={`#${heading.id}`}
-                                        class={`text-xs text-slate-400 hover:text-teal-300 ${
+                                        class={`text-xs leading-5 text-slate-400 transition hover:text-teal-300 ${
                                             heading.level === 3 ? 'pl-3' : ''
                                         }`}
                                     >
