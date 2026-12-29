@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="CartoRidge Mirror Manager logo">
+  <defs>
+    <linearGradient id="crm-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1117" />
+      <stop offset="55%" stop-color="#0F1B29" />
+      <stop offset="100%" stop-color="#132338" />
+    </linearGradient>
+
+    <radialGradient id="crm-beacon-glow" cx="64" cy="27" r="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.45" />
+      <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="crm-ridge-back" x1="22" y1="52" x2="106" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0369A1" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+
+    <linearGradient id="crm-ridge-front" x1="36" y1="42" x2="92" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="55%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+
+    <linearGradient id="crm-horizon" x1="16" y1="76" x2="112" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+      <stop offset="25%" stop-color="#38BDF8" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#67E8F9" stop-opacity="1" />
+      <stop offset="75%" stop-color="#2DD4BF" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="crm-mirror-back" x1="22" y1="78" x2="106" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#0D9488" stop-opacity="0.1" />
+    </linearGradient>
+
+    <linearGradient id="crm-mirror-front" x1="36" y1="78" x2="92" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#0F1B29" stop-opacity="0.06" />
+    </linearGradient>
+
+    <linearGradient id="crm-star" x1="54" y1="15" x2="74" y2="39" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="50%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+
+    <clipPath id="crm-clip">
+      <rect x="2" y="2" width="124" height="124" rx="28" />
+    </clipPath>
+  </defs>
+
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="url(#crm-bg)" />
+
+  <g clip-path="url(#crm-clip)">
+    <!-- Subtle topographic contour arcs -->
+    <g fill="none" stroke="#38BDF8" stroke-linecap="round">
+      <circle cx="64" cy="64" r="56" stroke-width="1" stroke-opacity="0.1" />
+      <circle cx="64" cy="64" r="44" stroke-width="1" stroke-opacity="0.12" />
+    </g>
+
+    <!-- Ambient beacon glow -->
+    <circle cx="64" cy="27" r="22" fill="url(#crm-beacon-glow)" />
+
+    <!-- Upper CartoRidge peaks -->
+    <path d="M22 73 L46 49 L64 62 L82 49 L106 73 Z" fill="url(#crm-ridge-back)" opacity="0.9" />
+    <path d="M38 73 L64 41 L90 73 Z" fill="url(#crm-ridge-front)" />
+    <path d="M64 42 L64 72" stroke="#E0F2FE" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.65" />
+
+    <!-- Mirror horizon line -->
+    <rect x="16" y="74.5" width="96" height="2" rx="1" fill="url(#crm-horizon)" />
+
+    <!-- Mirrored reflection peaks -->
+    <path d="M22 79 L46 98 L64 88 L82 98 L106 79 Z" fill="url(#crm-mirror-back)" />
+    <path d="M38 79 L64 106 L90 79 Z" fill="url(#crm-mirror-front)" />
+
+    <!-- Subtle water ripple lines -->
+    <g stroke="#67E8F9" stroke-linecap="round" stroke-opacity="0.32" stroke-width="1.2">
+      <line x1="34" y1="84" x2="94" y2="84" />
+      <line x1="44" y1="91" x2="84" y2="91" />
+      <line x1="53" y1="98" x2="75" y2="98" />
+    </g>
+
+    <!-- 4-point compass beacon -->
+    <path
+      d="M64 14 L67.1 23.9 L77 27 L67.1 30.1 L64 40 L60.9 30.1 L51 27 L60.9 23.9 Z"
+      fill="url(#crm-star)"
+    />
+    <circle cx="64" cy="27" r="2.2" fill="#FFFBEB" />
+  </g>
+
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#1E3A5F" stroke-width="2" />
+</svg>

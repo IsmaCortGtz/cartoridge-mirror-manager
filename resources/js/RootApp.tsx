@@ -21,7 +21,10 @@ const HomeShell: Component = () => {
             </div>
 
             <div class="flex flex-col gap-3">
-                <h1 class="text-4xl font-semibold tracking-tight text-slate-50">CartoRidge Mirror Manager</h1>
+                <div class="flex items-center gap-4">
+                    <img src="/logo.svg" alt="CartoRidge Mirror Manager" class="h-12 w-12 shrink-0 rounded-xl" />
+                    <h1 class="text-4xl font-semibold tracking-tight text-slate-50">CartoRidge Mirror Manager</h1>
+                </div>
                 <p class="max-w-2xl text-base leading-relaxed text-slate-300">
                     Self-hosted extension mirror and administration server built with Laravel for Rust, SQLite, Laravel
                     Storage, mandatory Google Authenticator 2FA, strict cookie sessions, and SolidJS with TypeScript.

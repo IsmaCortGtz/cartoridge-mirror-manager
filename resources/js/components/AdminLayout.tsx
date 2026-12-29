@@ -48,9 +48,7 @@ export const AdminLayout: ParentComponent = (props) => {
             <div class="min-h-screen bg-slate-950 text-slate-100 md:grid md:grid-cols-[240px_1fr]">
                 <aside class="flex flex-col border-b border-slate-800/80 bg-slate-900/60 p-4 md:min-h-screen md:border-r md:border-b-0">
                     <A href="/admin" class="mb-6 flex items-center gap-2.5 px-2">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/15 text-sm font-bold text-teal-300 ring-1 ring-teal-500/30">
-                            CR
-                        </span>
+                        <img src="/logo.svg" alt="CartoRidge Mirror Manager" class="h-8 w-8 shrink-0 rounded-lg" />
                         <div class="flex flex-col">
                             <span class="text-sm font-semibold text-slate-100">CartoRidge</span>
                             <span class="text-[11px] text-slate-400">Mirror Manager</span>
