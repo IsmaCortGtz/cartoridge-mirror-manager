@@ -1,8 +1,8 @@
 # Plan 0002 — Docker Distribution, Multi-Arch CI & Documentation Overhaul
 
 - **ID**: `0002`
-- **Status**: `pending`
-- **Progress**: `0/14 steps`
+- **Status**: `in_progress`
+- **Progress**: `1/14 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None
@@ -43,9 +43,9 @@ Deliver a minimal, production-ready Docker image published publicly on GitHub Co
 `[ ]` `pending` · `[~]` `in_progress` · `[x]` `done` · `[!]` `blocked` · `[?]` `awaiting_verification` · `[-]` `skipped`
 
 ## Phase 0 — Minimal Docker Image & Local x86_64 Verification
-- [ ] `P0.1`: Add `.dockerignore`, multi-stage `Dockerfile`, and `docker/entrypoint.sh` (non-root user, creates `storage/app` subdirectories if missing, optional `AUTO_MIGRATE=true`, execs `cartoridge-mirror-manager serve --host 0.0.0.0 --port 8000`).
+- [x] `P0.1`: Add `.dockerignore`, multi-stage `Dockerfile`, and `docker/entrypoint.sh` (non-root user, creates `storage/app` subdirectories if missing, optional `AUTO_MIGRATE=true`, execs `cartoridge-mirror-manager serve --host 0.0.0.0 --port 8000`).
   - **Verification criteria**: Files exist and pass `sh -n docker/entrypoint.sh`.
-- [ ] `P0.2`: Build the `linux/amd64` Docker image locally, record final image size, and smoke-test container startup against a temporary volume (`/mirror/repository.json`, `/docs`, health response).
+- [~] `P0.2`: Build the `linux/amd64` Docker image locally, record final image size, and smoke-test container startup against a temporary volume (`/mirror/repository.json`, `/docs`, health response).
   - **Verification criteria**: `docker build -t cartoridge-mirror-manager:local .` exits 0; `docker run` responds cleanly on `/docs` and `/mirror/repository.json`.
 
 ## Phase 1 — Nginx Mirror Caching & Docker Compose Examples
