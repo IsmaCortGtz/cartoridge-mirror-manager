@@ -3,15 +3,15 @@
 Compact cold-start snapshot for session starts and handoffs. Update at the start and end of every session.
 
 - **Last updated**: `2026-12-28`
-- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`done`, `33/33` steps)
-- **Secondary active plans**: None
-- **Current phase**: `MVP complete (Phases 0–7 finished)`
+- **Primary active plan**: [`0002-docker-and-docs.md`](../plans/0002-docker-and-docs.md) (`pending`, `0/14` steps)
+- **Secondary active plans**: None (completed: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md), `33/33` steps)
+- **Current phase**: `Plan 0002 awaiting approval (Docker, native multi-arch CI, docs overhaul)`
 - **In progress (`in_progress`)**: None
 - **Blockers / open questions**: None (`Q-001`–`Q-006` resolved `2026-12-28`; see [`open_questions.md`](./open_questions.md))
 
 ## Recommended Next Actions
 
-1. Deploy behind TLS reverse proxy following `docs/deployment.md`, run `laravel migrate --force`, bootstrap admin via `laravel admin:create`, and verify HTTPS `Secure` cookie attributes in production.
+1. Review and approve Plan `0002` ([`0002-docker-and-docs.md`](../plans/0002-docker-and-docs.md)), then execute Phase 0 (`Dockerfile`, `.dockerignore`, `docker/entrypoint.sh`, and local `x86_64` build verification).
 
 ## Verified Local Toolchain (`2026-12-28`)
 
