@@ -2,7 +2,7 @@
 
 - **ID**: `0002`
 - **Status**: `in_progress`
-- **Progress**: `1/14 steps`
+- **Progress**: `6/14 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None
@@ -49,19 +49,19 @@ Deliver a minimal, production-ready Docker image published publicly on GitHub Co
   - **Verification criteria**: `docker build -t cartoridge-mirror-manager:local .` exits 0; `docker run` responds cleanly on `/docs` and `/mirror/repository.json`.
 
 ## Phase 1 — Nginx Mirror Caching & Docker Compose Examples
-- [ ] `P1.1`: Create `docker/nginx/mirror-cache.conf` (HTTP) and `docker/nginx/mirror-cache-tls.conf` (HTTPS/TLS) configuring `proxy_cache` for public `/mirror/*` routes, bypassing cache on `Authorization` headers and `/api/*`, forwarding `Host`/`X-Forwarded-*` headers, and setting `client_max_body_size 300M`.
+- [x] `P1.1`: Create `docker/nginx/mirror-cache.conf` (HTTP) and `docker/nginx/mirror-cache-tls.conf` (HTTPS/TLS) configuring `proxy_cache` for public `/mirror/*` routes, bypassing cache on `Authorization` headers and `/api/*`, forwarding `Host`/`X-Forwarded-*` headers, and setting `client_max_body_size 300M`.
   - **Verification criteria**: `nginx -t` validates both configs (inside `nginx:alpine` container or dry check with dummy cert for TLS).
-- [ ] `P1.2`: Create Docker Compose templates under `docker/`: (a) `compose.minimal.yml` (app-only on custom HTTP port without TLS), (b) `compose.nginx.yml` (app + Nginx cache on custom HTTP port without TLS), and (c) `compose.nginx-tls.yml` (app + Nginx cache with TLS on standard `443` or custom `8443` port), all with explicit persistent volumes for `storage/app`.
+- [x] `P1.2`: Create Docker Compose templates under `docker/`: (a) `compose.minimal.yml` (app-only on custom HTTP port without TLS), (b) `compose.nginx.yml` (app + Nginx cache on custom HTTP port without TLS), and (c) `compose.nginx-tls.yml` (app + Nginx cache with TLS on standard `443` or custom `8443` port), all with explicit persistent volumes for `storage/app`.
   - **Verification criteria**: `docker compose -f <file> config` exits 0 for all three templates.
 - [ ] `P1.3`: Smoke-test `docker/compose.nginx.yml` locally on a custom port, verifying `X-Cache-Status` transitions from `MISS` to `HIT` on public `/mirror/repository.json` and `BYPASS` on `/api/*` or requests with `Authorization`.
   - **Verification criteria**: `curl -I` output confirms cache headers and container shuts down cleanly with `docker compose down -v`.
 
 ## Phase 2 — Native Multi-Arch GitHub Actions & GHCR Publishing
-- [ ] `P2.1`: Create `.github/workflows/docker-amd64.yml` running natively on `ubuntu-latest` (no QEMU) that builds and pushes `linux/amd64` to `ghcr.io/ismacortgtz/cartoridge-mirror-manager` using `GITHUB_TOKEN` (`packages: write`).
+- [x] `P2.1`: Create `.github/workflows/docker-amd64.yml` running natively on `ubuntu-latest` (no QEMU) that builds and pushes `linux/amd64` to `ghcr.io/ismacortgtz/cartoridge-mirror-manager` using `GITHUB_TOKEN` (`packages: write`).
   - **Verification criteria**: Valid YAML matching `.github/workflows/ci.yml` conventions; uses `actions/checkout`, Docker Buildx without QEMU, and GHA cache.
-- [ ] `P2.2`: Create `.github/workflows/docker-arm64.yml` running natively on `ubuntu-24.04-arm` (no QEMU) that builds and pushes `linux/arm64` to `ghcr.io/ismacortgtz/cartoridge-mirror-manager` using `GITHUB_TOKEN` (`packages: write`).
+- [x] `P2.2`: Create `.github/workflows/docker-arm64.yml` running natively on `ubuntu-24.04-arm` (no QEMU) that builds and pushes `linux/arm64` to `ghcr.io/ismacortgtz/cartoridge-mirror-manager` using `GITHUB_TOKEN` (`packages: write`).
   - **Verification criteria**: Valid YAML targeting `ubuntu-24.04-arm` with zero QEMU setup steps.
-- [ ] `P2.3`: Add a multi-arch manifest merge workflow (or job) combining the `amd64` and `arm64` digests into unified `latest` / release tags, and document the one-time GHCR step to mark the package public.
+- [x] `P2.3`: Add a multi-arch manifest merge workflow (or job) combining the `amd64` and `arm64` digests into unified `latest` / release tags, and document the one-time GHCR step to mark the package public.
   - **Verification criteria**: Manifest merge uses `docker buildx imagetools create` with verified arch-specific tags/digests.
 
 ## Phase 3 — Documentation Overhaul & Live `/docs` Integration
