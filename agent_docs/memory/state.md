@@ -3,15 +3,15 @@
 Compact cold-start snapshot for session starts and handoffs. Update at the start and end of every session.
 
 - **Last updated**: `2026-12-28`
-- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`in_progress`, `24/33` steps)
+- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`in_progress`, `29/33` steps)
 - **Secondary active plans**: None
-- **Current phase**: `Phase 5 complete — Ready for Phase 6 (SolidJS + TypeScript Admin UI)`
+- **Current phase**: `Phase 6 complete — Ready for Phase 7 (Security Hardening, E2E QA & Self-Hosting Polish)`
 - **In progress (`in_progress`)**: None
 - **Blockers / open questions**: None (`Q-001`–`Q-006` resolved `2026-12-28`; see [`open_questions.md`](./open_questions.md))
 
 ## Recommended Next Actions
 
-1. Begin Phase 6 with `0001/P6.1` (CSRF-aware typed API client, auth context, router guards, and admin layout shell).
+1. Begin Phase 7 with `0001/P7.1` (security hardening test sweep and E2E verification).
 
 ## Verified Local Toolchain (`2026-12-28`)
 

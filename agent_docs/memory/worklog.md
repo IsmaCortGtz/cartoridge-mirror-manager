@@ -68,3 +68,12 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - `P5.2` (`71b05eb`): Added public `/docs`, `/docs/{slug}`, `/api/docs`, and `/api/docs/{slug}` routes with strict slug allowlisting, `Accept: text/markdown` negotiation, and `tests/docs_portal.rs` (4/4).
   - `P5.3` (`15b87f5`): Built responsive SolidJS `/docs` viewer (`resources/js/pages/DocsPage.tsx`) with sidebar search, TOC anchors, prev/next links, and `@solidjs/router` integration in `RootApp.tsx`.
 - **Next handoff**: Ready to begin Phase 6 (`P6.1`–`P6.5` SolidJS Admin UI).
+
+## 2026-12-28 — Completed Phase 6 (`P6.1`–`P6.5`)
+- **Plan**: `0001` (`P6.1`–`P6.5` completed; `29/33` steps; status `in_progress`)
+- **Summary**:
+  - Backend (`8029519`): Added `/api/admin/dashboard` (`src/http/handlers/admin/dashboard.rs`), `/api/admin/audit-events` (`src/http/handlers/admin/audit_events.rs`), and SPA fallback routes (`/login`, `/setup-2fa`, `/admin`, `/admin/{*path}`) in `src/routes/web.rs`.
+  - `P6.1` (`60c2ad8`): Added CSRF-aware typed API client (`resources/js/lib/api.ts`), `AuthProvider` (`resources/js/lib/auth.tsx`), `PasswordConfirmModal.tsx`, and `AdminLayout.tsx` with auth/2FA route guards.
+  - `P6.2` (`e631134`): Added `LoginPage.tsx`, `TwoFactorChallengePage.tsx` (TOTP & recovery codes), and `SetupTwoFactorPage.tsx` (QR SVG + manual key + 8 recovery codes).
+  - `P6.3`–`P6.5` (`30f347d`): Added `DashboardPage.tsx`, `MirrorsPage.tsx` (mirrors, multipart `.zip` upload with optional signing, extensions/releases, Ed25519 keys), `UsersPage.tsx`, and `AuditLogPage.tsx`, and wired all routes in `RootApp.tsx`.
+- **Next handoff**: Ready to begin Phase 7 (`P7.1`–`P7.4` security hardening, E2E QA, and self-hosting polish).

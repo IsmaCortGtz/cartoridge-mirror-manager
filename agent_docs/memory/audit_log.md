@@ -38,3 +38,8 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0001/P5.1` | `74980dd` | `docs-app` | Added `pulldown-cmark` safe Markdown loader, TOC extractor, and link rewriter | `fmt`, `clippy -D warnings` | `done` |
 | `2026-12-28` | `0001/P5.2` | `71b05eb` | `docs-app` | Added public `/docs` and `/api/docs` routes with Markdown negotiation and tests | `docs_portal` (4/4) | `done` |
 | `2026-12-28` | `0001/P5.3` | `15b87f5` | `ui` | Built SolidJS `/docs` documentation viewer and `@solidjs/router` routes | `types:check`, `npm run check`, `npm run build` | `done` |
+| `2026-12-28` | `0001/P5.3` | `2818161` | `agents` | Marked Phase 5 complete and synced memory/audit log | Full Rust & frontend checks exit 0 | `done` |
+| `2026-12-28` | `0001/P6.3` | `8029519` | `core` | Added SPA admin routes, `/api/admin/dashboard`, and `/api/admin/audit-events` | `fmt`, `clippy -D warnings`, `cargo test` (38/38) | `done` |
+| `2026-12-28` | `0001/P6.1` | `60c2ad8` | `ui` | Added CSRF-aware API client, `AuthProvider`, `AdminLayout`, and `PasswordConfirmModal` | `types:check`, `npm run check` | `done` |
+| `2026-12-28` | `0001/P6.2` | `e631134` | `ui` | Added `LoginPage`, `TwoFactorChallengePage`, and `SetupTwoFactorPage` | `types:check`, `npm run check` | `done` |
+| `2026-12-28` | `0001/P6.5` | `30f347d` | `ui` | Added `DashboardPage`, `MirrorsPage`, `UsersPage`, `AuditLogPage`, and router wiring | `types:check`, `npm run check`, `npm run build` | `done` |

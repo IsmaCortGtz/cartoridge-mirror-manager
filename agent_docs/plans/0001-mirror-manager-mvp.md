@@ -1,8 +1,8 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `in_progress` (Phase 5 complete; ready to begin Phase 6)
-- **Progress**: `24/33 steps`
+- **Status**: `in_progress` (Phase 6 complete; ready to begin Phase 7)
+- **Progress**: `29/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 5 (`P5.1`–`P5.3`) is complete (`24/33` steps). Public `/docs`, `/docs/{slug}`, and `/api/docs/*` serve live `docs/*.md` guides with safe HTML rendering, heading TOC, relative `.md` link rewriting, `Accept: text/markdown` negotiation, and a responsive SolidJS viewer. Ready to begin Phase 6 (`P6.1`–`P6.5` SolidJS Admin UI).
+- **Current handoff note**: Phase 6 (`P6.1`–`P6.5`) is complete (`29/33` steps). The SolidJS + TypeScript Admin UI is live with CSRF-aware cookie sessions, auth/2FA onboarding guards, password confirmation modal, dashboard, multi-mirror/release/key management, user management, and searchable audit log backed by `/api/admin/dashboard` and `/api/admin/audit-events`. Ready to begin Phase 7 (`P7.1`–`P7.4` security hardening, E2E QA, and self-hosting polish).
 
 ## Plan Decisions
 
@@ -134,15 +134,15 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 6 — SolidJS + TypeScript Admin UI (5 steps)
 
-- [ ] `P6.1`: Build SolidJS design system primitives, app shell layout, `@solidjs/router` route tree, CSRF-aware typed API client, and auth/2FA route guards.
+- [x] `P6.1`: Build SolidJS design system primitives, app shell layout, `@solidjs/router` route tree, CSRF-aware typed API client, and auth/2FA route guards.
   - **Verification criteria**: Frontend checks and build pass; unauthenticated visits redirect to `/login`.
-- [ ] `P6.2`: Build Auth screens: Username + Password Login, 2FA Challenge (6-digit TOTP or recovery code), Mandatory 2FA Onboarding wizard (QR SVG + manual secret + confirmation + one-time recovery codes), and Password Confirmation modal.
+- [x] `P6.2`: Build Auth screens: Username + Password Login, 2FA Challenge (6-digit TOTP or recovery code), Mandatory 2FA Onboarding wizard (QR SVG + manual secret + confirmation + one-time recovery codes), and Password Confirmation modal.
   - **Verification criteria**: Typecheck/lint/build pass and flows work against live backend endpoints.
-- [ ] `P6.3`: Build Admin Dashboard (CartoRidge mirror URL copy widget, storage usage, extension/release counts, recent audit events).
+- [x] `P6.3`: Build Admin Dashboard (CartoRidge mirror URL copy widget, storage usage, extension/release counts, recent audit events).
   - **Verification criteria**: Renders live SQLite/storage metrics with clean empty states.
-- [ ] `P6.4`: Build Extensions & Releases Manager (create/edit extension, drag-and-drop `.zip` upload with manifest/SHA-256/Ed25519 preview, release history, deprecate/delete controls) and Mirror & Trusted Keys Settings UI.
+- [x] `P6.4`: Build Extensions & Releases Manager (create/edit extension, drag-and-drop `.zip` upload with manifest/SHA-256/Ed25519 preview, release history, deprecate/delete controls) and Mirror & Trusted Keys Settings UI.
   - **Verification criteria**: Upload, inspect, deprecate, and delete flows update `/mirror/repository.json` live.
-- [ ] `P6.5`: Build Users & Roles Management UI (create user, disable/enable, reset password, force 2FA reset) and Change/Security Audit Log viewer.
+- [x] `P6.5`: Build Users & Roles Management UI (create user, disable/enable, reset password, force 2FA reset) and Change/Security Audit Log viewer.
   - **Verification criteria**: RBAC controls reflect server policies and show audit trail entries accurately.
 
 ---
