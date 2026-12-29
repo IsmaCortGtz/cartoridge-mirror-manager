@@ -61,8 +61,11 @@ export const AdminLayout: ParentComponent = (props) => {
                         <A href="/admin" class={navLinkClass('/admin')}>
                             Dashboard
                         </A>
+                        <A href="/admin/packages" class={navLinkClass('/admin/packages')}>
+                            Packages
+                        </A>
                         <A href="/admin/mirrors" class={navLinkClass('/admin/mirrors')}>
-                            Mirrors &amp; Releases
+                            Mirrors &amp; Keys
                         </A>
                         <Show when={user()?.role === 'admin'}>
                             <A href="/admin/users" class={navLinkClass('/admin/users')}>

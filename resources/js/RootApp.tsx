@@ -4,6 +4,8 @@ import { AuthProvider } from './lib/auth';
 import { AuditLogPage } from './pages/admin/AuditLogPage';
 import { DashboardPage } from './pages/admin/DashboardPage';
 import { MirrorsPage } from './pages/admin/MirrorsPage';
+import { PackageDetailPage } from './pages/admin/PackageDetailPage';
+import { PackagesPage } from './pages/admin/PackagesPage';
 import { UsersPage } from './pages/admin/UsersPage';
 import { DocsPage } from './pages/DocsPage';
 import { LoginPage } from './pages/LoginPage';
@@ -69,6 +71,8 @@ export const RootApp: Component = () => {
                 <Route path="/two-factor-challenge" component={TwoFactorChallengePage} />
                 <Route path="/setup-2fa" component={SetupTwoFactorPage} />
                 <Route path="/admin" component={DashboardPage} />
+                <Route path="/admin/packages" component={PackagesPage} />
+                <Route path="/admin/packages/:id" component={PackageDetailPage} />
                 <Route path="/admin/mirrors" component={MirrorsPage} />
                 <Route path="/admin/users" component={UsersPage} />
                 <Route path="/admin/audit" component={AuditLogPage} />

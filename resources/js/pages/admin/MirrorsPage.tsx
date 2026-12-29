@@ -1,14 +1,8 @@
+import { A } from '@solidjs/router';
 import { createSignal, For, onMount, Show, type Component } from 'solid-js';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PasswordConfirmModal } from '../../components/PasswordConfirmModal';
-import {
-    ApiError,
-    apiRequest,
-    type Extension,
-    type ExtensionRelease,
-    type Mirror,
-    type SigningKeySummary,
-} from '../../lib/api';
+import { ApiError, apiRequest, type Mirror, type SigningKeySummary } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 
 export const MirrorsPage: Component = () => {
@@ -17,12 +11,11 @@ export const MirrorsPage: Component = () => {
 
     const [mirrors, setMirrors] = createSignal<Mirror[]>([]);
     const [selectedMirrorId, setSelectedMirrorId] = createSignal<number | null>(null);
-    const [extensions, setExtensions] = createSignal<Extension[]>([]);
-    const [releasesByExt, setReleasesByExt] = createSignal<Record<number, ExtensionRelease[]>>({});
     const [signingKeys, setSigningKeys] = createSignal<SigningKeySummary[]>([]);
     const [error, setError] = createSignal<string | null>(null);
     const [notice, setNotice] = createSignal<string | null>(null);
     const [plainToken, setPlainToken] = createSignal<string | null>(null);
+    const [copiedSlug, setCopiedSlug] = createSignal<string | null>(null);
 
     // Create mirror form
     const [newSlug, setNewSlug] = createSignal('');
@@ -31,12 +24,6 @@ export const MirrorsPage: Component = () => {
     const [newIsDefault, setNewIsDefault] = createSignal(false);
     const [newAllowUnsigned, setNewAllowUnsigned] = createSignal(true);
     const [newDefaultSign, setNewDefaultSign] = createSignal(false);
-
-    // Upload release form
-    const [uploadFile, setUploadFile] = createSignal<File | null>(null);
-    const [uploadChangelog, setUploadChangelog] = createSignal('');
-    const [uploadSignIfUnsigned, setUploadSignIfUnsigned] = createSignal(true);
-    const [uploading, setUploading] = createSignal(false);
 
     // Signing key form
     const [keyLabel, setKeyLabel] = createSignal('');
@@ -80,23 +67,10 @@ export const MirrorsPage: Component = () => {
         setSelectedMirrorId(mirrorId);
         setError(null);
         try {
-            const [extRes, keyRes] = await Promise.all([
-                apiRequest<{ extensions: Extension[] }>(`/api/admin/mirrors/${mirrorId}/extensions`),
-                apiRequest<{ signing_keys: SigningKeySummary[] }>(`/api/admin/mirrors/${mirrorId}/signing-keys`),
-            ]);
-            setExtensions(extRes.extensions);
-            setSigningKeys(keyRes.signing_keys);
-
-            const map: Record<number, ExtensionRelease[]> = {};
-            await Promise.all(
-                extRes.extensions.map(async (ext) => {
-                    const relRes = await apiRequest<{ releases: ExtensionRelease[] }>(
-                        `/api/admin/extensions/${ext.id}/releases`,
-                    );
-                    map[ext.id] = relRes.releases;
-                }),
+            const keyRes = await apiRequest<{ signing_keys: SigningKeySummary[] }>(
+                `/api/admin/mirrors/${mirrorId}/signing-keys`,
             );
-            setReleasesByExt(map);
+            setSigningKeys(keyRes.signing_keys);
         } catch (err) {
             if (err instanceof ApiError) setError(err.firstError());
         }
@@ -107,6 +81,14 @@ export const MirrorsPage: Component = () => {
     });
 
     const selectedMirror = () => mirrors().find((m) => m.id === selectedMirrorId()) ?? null;
+
+    const mirrorUrl = (slug: string) => `${window.location.origin}/mirror/${slug}/repository.json`;
+
+    const copyUrl = async (slug: string) => {
+        await navigator.clipboard.writeText(mirrorUrl(slug));
+        setCopiedSlug(slug);
+        setTimeout(() => setCopiedSlug(null), 1800);
+    };
 
     const handleCreateMirror = async (event: Event) => {
         event.preventDefault();
@@ -137,64 +119,6 @@ export const MirrorsPage: Component = () => {
         } catch (err) {
             if (err instanceof ApiError) setError(err.firstError());
         }
-    };
-
-    const handleUploadRelease = async (event: Event) => {
-        event.preventDefault();
-        const mirrorId = selectedMirrorId();
-        const file = uploadFile();
-        if (!mirrorId || !file) return;
-
-        setError(null);
-        setNotice(null);
-        setUploading(true);
-        try {
-            const form = new FormData();
-            form.append('archive', file);
-            if (uploadChangelog().trim()) {
-                form.append('changelog', uploadChangelog().trim());
-            }
-            form.append('sign_if_unsigned', uploadSignIfUnsigned() ? 'true' : 'false');
-
-            const res = await apiRequest<{
-                extension: Extension;
-                release: ExtensionRelease;
-                generated_key_id: number | null;
-            }>(`/api/admin/mirrors/${mirrorId}/releases`, {
-                method: 'POST',
-                body: form,
-            });
-            setUploadFile(null);
-            setUploadChangelog('');
-            setNotice(
-                `Uploaded ${res.extension.name} v${res.release.version}` +
-                    (res.generated_key_id ? ` (generated signing key #${res.generated_key_id})` : ''),
-            );
-            await selectMirror(mirrorId);
-        } catch (err) {
-            if (err instanceof ApiError) setError(err.firstError());
-        } finally {
-            setUploading(false);
-        }
-    };
-
-    const handleToggleReleaseDeprecation = async (release: ExtensionRelease) => {
-        setError(null);
-        const endpoint = release.deprecated ? 'undeprecate' : 'deprecate';
-        try {
-            await apiRequest(`/api/admin/releases/${release.id}/${endpoint}`, { method: 'POST' });
-            if (selectedMirrorId()) await selectMirror(selectedMirrorId()!);
-        } catch (err) {
-            if (err instanceof ApiError) setError(err.firstError());
-        }
-    };
-
-    const handleDeleteRelease = (releaseId: number) => {
-        void runWithPasswordConfirm(async () => {
-            await apiRequest(`/api/admin/releases/${releaseId}`, { method: 'DELETE' });
-            setNotice('Release deleted.');
-            if (selectedMirrorId()) await selectMirror(selectedMirrorId()!);
-        });
     };
 
     const handleCreateKey = async (event: Event) => {
@@ -242,19 +166,22 @@ export const MirrorsPage: Component = () => {
     };
 
     const formatBytes = (bytes: number) => {
-        if (bytes < 1024) return `${bytes} B`;
-        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(0)} MB`;
     };
 
     return (
         <AdminLayout>
             <div class="mx-auto flex max-w-6xl flex-col gap-6">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight text-slate-50">Mirrors &amp; Releases</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight text-slate-50">Mirrors &amp; Keys</h1>
                     <p class="text-sm text-slate-400">
-                        Manage mirror channels, upload <code class="text-slate-200">.zip</code> extension releases, and
-                        control Ed25519 signing keys.
+                        Configure mirror channels, access policies, and Ed25519 signing keys. Manage uploaded extensions
+                        and versions in{' '}
+                        <A href="/admin/packages" class="text-teal-300 hover:underline">
+                            Packages
+                        </A>
+                        .
                     </p>
                 </div>
 
@@ -377,142 +304,53 @@ export const MirrorsPage: Component = () => {
                         when={selectedMirror()}
                         fallback={
                             <div class="rounded-xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
-                                Select or create a mirror to manage releases and signing keys.
+                                Select or create a mirror to manage settings and signing keys.
                             </div>
                         }
                     >
                         {(mirror) => (
                             <div class="flex flex-col gap-6">
                                 <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                                    <h2 class="text-base font-semibold text-slate-100">
-                                        Upload Extension Release to {mirror().name}
-                                    </h2>
-                                    <form onSubmit={handleUploadRelease} class="mt-4 flex flex-col gap-3">
-                                        <input
-                                            type="file"
-                                            accept=".zip,application/zip"
-                                            required
-                                            onChange={(e) => setUploadFile(e.currentTarget.files?.[0] ?? null)}
-                                            class="text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-100 hover:file:bg-slate-700"
-                                        />
-                                        <textarea
-                                            rows={2}
-                                            placeholder="Optional changelog"
-                                            value={uploadChangelog()}
-                                            onInput={(e) => setUploadChangelog(e.currentTarget.value)}
-                                            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-teal-400"
-                                        />
-                                        <div class="flex flex-wrap items-center justify-between gap-3">
-                                            <label class="flex items-center gap-2 text-xs text-slate-300">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={uploadSignIfUnsigned()}
-                                                    onChange={(e) => setUploadSignIfUnsigned(e.currentTarget.checked)}
-                                                />
-                                                <span>Sign server-side if archive is unsigned</span>
-                                            </label>
-                                            <button
-                                                type="submit"
-                                                disabled={uploading() || !uploadFile()}
-                                                class="rounded-lg bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400 disabled:opacity-60"
-                                            >
-                                                {uploading() ? 'Uploading...' : 'Upload .zip'}
-                                            </button>
-                                        </div>
-                                    </form>
-                                </section>
-
-                                <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-                                    <h2 class="text-base font-semibold text-slate-100">Extensions &amp; Releases</h2>
-                                    <Show
-                                        when={extensions().length > 0}
-                                        fallback={
-                                            <p class="mt-3 text-sm text-slate-400">
-                                                No extensions published in this mirror yet.
+                                    <div class="flex flex-wrap items-start justify-between gap-4">
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <h2 class="text-lg font-semibold text-slate-100">{mirror().name}</h2>
+                                                <Show when={mirror().is_default}>
+                                                    <span class="rounded bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-teal-300">
+                                                        Default
+                                                    </span>
+                                                </Show>
+                                            </div>
+                                            <p class="mt-1 text-xs text-slate-400">
+                                                Access: <span class="text-slate-200">{mirror().access_mode}</span> · Max
+                                                archive:{' '}
+                                                <span class="text-slate-200">
+                                                    {formatBytes(mirror().max_archive_bytes)}
+                                                </span>{' '}
+                                                · Unsigned uploads:{' '}
+                                                <span class="text-slate-200">
+                                                    {mirror().allow_unsigned_uploads ? 'Allowed' : 'Blocked'}
+                                                </span>
                                             </p>
-                                        }
-                                    >
-                                        <div class="mt-4 flex flex-col gap-4">
-                                            <For each={extensions()}>
-                                                {(ext) => (
-                                                    <div class="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-                                                        <div class="flex items-start justify-between gap-3">
-                                                            <div>
-                                                                <h3 class="text-sm font-semibold text-slate-100">
-                                                                    {ext.name}
-                                                                </h3>
-                                                                <p class="font-mono text-xs text-sky-300">
-                                                                    {ext.extension_id}
-                                                                </p>
-                                                            </div>
-                                                            <span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300">
-                                                                {ext.published ? 'Published' : 'Hidden'}
-                                                            </span>
-                                                        </div>
-
-                                                        <div class="mt-3 flex flex-col gap-2">
-                                                            <For each={releasesByExt()[ext.id] ?? []}>
-                                                                {(release) => (
-                                                                    <div class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-800/80 bg-slate-900/60 px-3 py-2 text-xs">
-                                                                        <div class="flex flex-wrap items-center gap-2">
-                                                                            <span class="font-mono font-semibold text-slate-100">
-                                                                                v{release.version}
-                                                                            </span>
-                                                                            <span class="text-slate-400">
-                                                                                {formatBytes(
-                                                                                    release.archive_size_bytes,
-                                                                                )}
-                                                                            </span>
-                                                                            <span
-                                                                                class={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                                                                                    release.signed
-                                                                                        ? 'bg-emerald-500/15 text-emerald-300'
-                                                                                        : 'bg-amber-500/15 text-amber-300'
-                                                                                }`}
-                                                                            >
-                                                                                {release.signed ? 'Signed' : 'Unsigned'}
-                                                                            </span>
-                                                                            <Show when={release.deprecated}>
-                                                                                <span class="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-rose-300">
-                                                                                    Deprecated
-                                                                                </span>
-                                                                            </Show>
-                                                                        </div>
-                                                                        <div class="flex items-center gap-2">
-                                                                            <button
-                                                                                type="button"
-                                                                                onClick={() =>
-                                                                                    void handleToggleReleaseDeprecation(
-                                                                                        release,
-                                                                                    )
-                                                                                }
-                                                                                class="rounded border border-slate-700 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
-                                                                            >
-                                                                                {release.deprecated
-                                                                                    ? 'Restore'
-                                                                                    : 'Deprecate'}
-                                                                            </button>
-                                                                            <Show when={isAdmin()}>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    onClick={() =>
-                                                                                        handleDeleteRelease(release.id)
-                                                                                    }
-                                                                                    class="rounded border border-rose-500/40 px-2 py-1 text-[11px] text-rose-300 hover:bg-rose-500/10"
-                                                                                >
-                                                                                    Delete
-                                                                                </button>
-                                                                            </Show>
-                                                                        </div>
-                                                                    </div>
-                                                                )}
-                                                            </For>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </For>
                                         </div>
-                                    </Show>
+                                        <A
+                                            href={`/admin/packages?mirror=${mirror().id}`}
+                                            class="rounded-lg bg-teal-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-teal-400"
+                                        >
+                                            Manage packages →
+                                        </A>
+                                    </div>
+
+                                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 px-4 py-2.5">
+                                        <code class="truncate text-xs text-sky-300">{mirrorUrl(mirror().slug)}</code>
+                                        <button
+                                            type="button"
+                                            onClick={() => void copyUrl(mirror().slug)}
+                                            class="rounded border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                                        >
+                                            {copiedSlug() === mirror().slug ? 'Copied!' : 'Copy URL'}
+                                        </button>
+                                    </div>
                                 </section>
 
                                 <section class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
