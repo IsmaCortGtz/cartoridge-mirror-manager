@@ -53,7 +53,8 @@ RUN chmod +x /usr/local/bin/entrypoint.sh \
 
 USER app
 
-ENV APP_ENV=production \
+ENV APP_NAME="RN-Extended Mirror Manager" \
+    APP_ENV=production \
     APP_DEBUG=false \
     APP_HOST=0.0.0.0 \
     APP_PORT=8000 \

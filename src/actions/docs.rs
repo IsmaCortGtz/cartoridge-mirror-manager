@@ -8,6 +8,7 @@ const CANONICAL_ORDER: &[&str] = &[
     "index",
     "getting-started",
     "docker",
+    "portainer",
     "authentication-and-2fa",
     "mirror-protocol",
     "managing-extensions",

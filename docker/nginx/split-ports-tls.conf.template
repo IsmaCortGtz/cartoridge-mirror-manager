@@ -1,0 +1,66 @@
+proxy_cache_path /var/cache/nginx/mirror levels=1:2 keys_zone=mirror_cache:10m max_size=2g inactive=24h use_temp_path=off;
+
+upstream cartoridge_app {
+    server app:8000;
+    keepalive 16;
+}
+
+# Admin / VPN listener — full access to console, API, docs, and mirrors.
+server {
+    listen 8080;
+    listen [::]:8080;
+    server_name _;
+
+    client_max_body_size 300M;
+
+    location / {
+        proxy_pass http://cartoridge_app;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_cache off;
+    }
+}
+
+# Public HTTPS listener — mirror catalog, packages, and assets only.
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name _;
+
+    ssl_certificate /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    location /mirror/ {
+        proxy_pass http://cartoridge_app;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        # Must match the Host in APP_URL so strict host validation accepts the request.
+        proxy_set_header Host ${APP_HOST_HEADER};
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+
+        proxy_cache mirror_cache;
+        proxy_cache_key "$scheme$http_host$request_uri";
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+        proxy_cache_lock on;
+        proxy_cache_bypass $http_authorization;
+        proxy_no_cache $http_authorization;
+
+        add_header X-Cache-Status $upstream_cache_status always;
+    }
+
+    location / {
+        return 404;
+    }
+}

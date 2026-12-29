@@ -6,6 +6,9 @@ CartoRidge Mirror Manager publishes a minimal, multi-architecture container imag
 ghcr.io/ismacortgtz/cartoridge-mirror-manager:latest
 ```
 
+> [!TIP]
+> Deploying via **Portainer Stacks** (including inline `configs:` and Let's Encrypt mounts)? See the dedicated [Portainer Deployment](./portainer.md) guide.
+
 ## Available Architectures & Tags
 
 | Architecture | Native CI Runner | Tag Pattern |
@@ -77,6 +80,7 @@ sudo chown -R 10001:10001 ./data
 
 | Variable | Default | Description |
 | --- | --- | --- |
+| `APP_NAME` | `RN-Extended Mirror Manager` | Display name shown in the browser tab title and UI |
 | `APP_KEY` | *(required)* | Encryption key (`base64:...`) for sessions, 2FA secrets, and Ed25519 keys |
 | `APP_URL` | `http://localhost:8000` | Public base URL including scheme and non-standard port (for example `https://mirror.example.com:8443`) |
 | `APP_ENV` | `production` | Runtime environment |
@@ -88,9 +92,11 @@ sudo chown -R 10001:10001 ./data
 | `DATABASE_URL` | `sqlite:///app/storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal&busy_timeout=5000` | SQLite DSN |
 | `MIRROR_STORAGE_ROOT` | `/app/storage/app/mirror` | Directory for `.zip` archives and assets |
 
-## Scenario 1 — Minimal HTTP on a Custom Port (No TLS)
+## HTTP Deployments (No TLS)
 
-Best for local testing, trusted LANs, or running behind an existing reverse proxy (Caddy, Traefik, Cloudflare Tunnel, or host Nginx).
+Use these templates for local testing, trusted LANs/VPNs, or behind an existing TLS-terminating reverse proxy (Caddy, Traefik, Cloudflare Tunnel, or host Nginx).
+
+### Scenario 1 — Minimal HTTP on a Custom Port
 
 Save as `compose.yml` (or use `docker/compose.minimal.yml` from the repository):
 
@@ -130,7 +136,7 @@ docker compose up -d
 docker compose exec app /app/cartoridge-mirror-manager admin:create
 ```
 
-## Scenario 2 — Nginx Mirror Cache on a Custom HTTP Port (No TLS)
+### Scenario 2 — Nginx Mirror Cache (HTTP)
 
 Adds a lightweight `nginx:1.27-alpine` sidecar in front of the app to cache public `/mirror/*` responses while keeping `/api/*`, admin pages, and `Authorization`-bearing requests completely uncached.
 
@@ -146,9 +152,7 @@ docker compose -f compose.nginx.yml up -d
 docker compose -f compose.nginx.yml exec app /app/cartoridge-mirror-manager admin:create
 ```
 
-### Verifying Nginx Cache Behavior
-
-Run two requests against a public mirror endpoint and one request with an `Authorization` header:
+#### Verifying Nginx Cache Behavior
 
 ```sh
 # 1st request: populated into Nginx cache
@@ -166,7 +170,60 @@ curl -sI -H "Authorization: Bearer example-token" http://localhost:8080/mirror/r
 
 Because the app emits `Cache-Control: public, max-age=60` on public mirrors and `Cache-Control: private, no-store` on token-protected mirrors, Nginx automatically refuses to cache private mirror catalogs or archives.
 
-## Scenario 3 — Nginx Mirror Cache + TLS (Port 443 or Custom 8443)
+### Scenario 3 — Split Ports: Private Admin (VPN) + Public Mirror-Only (HTTP)
+
+Restricts the admin console, API, and docs to a private interface (WireGuard, Tailscale, or `127.0.0.1`) while serving `/mirror/*` publicly on a second HTTP port.
+
+Files in `docker/`:
+
+```text
+docker/
+├── compose.split-ports.yml
+└── nginx/
+    └── split-ports.conf.template
+```
+
+Nginx's official Alpine image substitutes `${APP_HOST_HEADER}` from the container environment when mounting a `.template` file into `/etc/nginx/templates/`. Setting `NGINX_ENVSUBST_FILTER: APP_HOST_HEADER` keeps Nginx variables like `$http_host` untouched.
+
+Start the stack (replace `100.64.0.10` with your VPN interface IP). `APP_URL` is used by `app` (full origin **with** scheme, e.g. `http://100.64.0.10:8080`) for strict `Host` validation and session cookies, while `APP_HOST_HEADER` is used by `nginx` (only `host:port`, **without** scheme, e.g. `100.64.0.10:8080`) to rewrite the upstream `Host` header on public `/mirror/` requests so `app` does not reject them with `400 Bad Request`:
+
+```sh
+cd docker
+export APP_KEY="base64:$(openssl rand -base64 32)"
+export ADMIN_BIND_IP=100.64.0.10
+export ADMIN_PORT=8080
+export MIRROR_BIND_IP=0.0.0.0
+export MIRROR_PORT=8081
+export APP_URL="http://100.64.0.10:8080"
+export APP_HOST_HEADER="100.64.0.10:8080"
+
+docker compose -f compose.split-ports.yml up -d
+docker compose -f compose.split-ports.yml exec app /app/cartoridge-mirror-manager admin:create
+```
+
+> [!IMPORTANT]
+> Because the public listener rewrites `Host` to `${APP_HOST_HEADER}`, set each mirror's **Public URL override** in **Mirrors & Keys** (for example `http://mirror.example.com:8081`) so `repository.json` generates public download links instead of the private VPN `APP_URL`.
+
+Verify both ports:
+
+```sh
+# Public port: mirror endpoints are served
+curl -i http://localhost:8081/mirror/repository.json
+
+# Public port: admin UI, docs, and API return 404
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8081/
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8081/docs
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8081/api/
+
+# Admin / VPN port: full access
+curl -fsS -H "Accept: text/markdown" http://100.64.0.10:8080/docs | head -n 5
+```
+
+## HTTPS / TLS Deployments
+
+Use these templates when terminating TLS directly in the Nginx sidecar container.
+
+### Scenario 4 — Nginx Mirror Cache + TLS (Port 443 or Custom 8443)
 
 Place your TLS certificate and private key in `./certs/`:
 
@@ -191,6 +248,15 @@ docker compose -f compose.nginx-tls.yml exec app /app/cartoridge-mirror-manager 
 
 > [!TIP]
 > In `docker/nginx/mirror-cache-tls.conf`, Nginx forwards `Host $http_host` (which includes `:8443` when using a custom port) and `X-Forwarded-Proto https` so generated download URLs in `repository.json` preserve the exact scheme and port.
+
+### Scenario 5 — Split Ports: Private Admin (VPN) + Public Mirror-Only (HTTPS)
+
+Exposes `/mirror/*` over HTTPS (`443 ssl`, `http2 on`) using `docker/nginx/split-ports-tls.conf.template`, while keeping the admin console, API, and docs bound to your private VPN port (`8080`).
+
+- **With existing certificate files**: mount `/path/to/certs:/etc/nginx/certs:ro` (`fullchain.pem` and `privkey.pem`).
+- **With Let's Encrypt (Certbot)**: do **not** symlink files out of `/etc/letsencrypt/live/`—mount `/etc/letsencrypt:/etc/letsencrypt:ro` directly and point `ssl_certificate` / `ssl_certificate_key` at `/etc/letsencrypt/live/<domain>/`.
+
+See [Portainer Deployment — HTTPS / TLS Deployments](./portainer.md#https--tls-deployments) for the full Compose YAML, Let's Encrypt symlink explanation, and certificate reload command.
 
 ## Upgrades
 

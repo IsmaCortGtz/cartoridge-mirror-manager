@@ -7,7 +7,7 @@ async fn api_docs_lists_all_guides_with_index_first(app: Application) {
 
     let body = res.json();
     let docs = body["docs"].as_array().expect("docs array");
-    assert_eq!(docs.len(), 7);
+    assert_eq!(docs.len(), 8);
     assert_eq!(docs[0]["slug"], "index");
 }
 
