@@ -1,5 +1,5 @@
 import { A, Route, Router } from '@solidjs/router';
-import type { Component } from 'solid-js';
+import { ErrorBoundary, type Component } from 'solid-js';
 import { AuthProvider } from './lib/auth';
 import { AuditLogPage } from './pages/admin/AuditLogPage';
 import { DashboardPage } from './pages/admin/DashboardPage';
@@ -60,23 +60,83 @@ const HomeShell: Component = () => {
     );
 };
 
+const NotFoundPage: Component = () => {
+    return (
+        <main class="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+            <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
+                404
+            </span>
+            <h1 class="text-3xl font-semibold tracking-tight text-slate-50">Page not found</h1>
+            <p class="text-sm text-slate-400">The requested route does not exist in CartoRidge Mirror Manager.</p>
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
+                <A
+                    href="/"
+                    class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
+                >
+                    Home
+                </A>
+                <A
+                    href="/admin"
+                    class="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-400"
+                >
+                    Admin Console
+                </A>
+                <A
+                    href="/docs"
+                    class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
+                >
+                    Documentation
+                </A>
+            </div>
+        </main>
+    );
+};
+
 export const RootApp: Component = () => {
     return (
-        <AuthProvider>
-            <Router>
-                <Route path="/" component={HomeShell} />
-                <Route path="/docs" component={DocsPage} />
-                <Route path="/docs/:slug" component={DocsPage} />
-                <Route path="/login" component={LoginPage} />
-                <Route path="/two-factor-challenge" component={TwoFactorChallengePage} />
-                <Route path="/setup-2fa" component={SetupTwoFactorPage} />
-                <Route path="/admin" component={DashboardPage} />
-                <Route path="/admin/packages" component={PackagesPage} />
-                <Route path="/admin/packages/:id" component={PackageDetailPage} />
-                <Route path="/admin/mirrors" component={MirrorsPage} />
-                <Route path="/admin/users" component={UsersPage} />
-                <Route path="/admin/audit" component={AuditLogPage} />
-            </Router>
-        </AuthProvider>
+        <ErrorBoundary
+            fallback={(err, reset) => (
+                <main class="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+                    <h1 class="text-2xl font-semibold text-slate-50">Something went wrong</h1>
+                    <p class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 font-mono text-xs text-rose-300">
+                        {err instanceof Error ? err.message : String(err)}
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={reset}
+                            class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
+                        >
+                            Try again
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => window.location.reload()}
+                            class="rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-400"
+                        >
+                            Reload page
+                        </button>
+                    </div>
+                </main>
+            )}
+        >
+            <AuthProvider>
+                <Router>
+                    <Route path="/" component={HomeShell} />
+                    <Route path="/docs" component={DocsPage} />
+                    <Route path="/docs/:slug" component={DocsPage} />
+                    <Route path="/login" component={LoginPage} />
+                    <Route path="/two-factor-challenge" component={TwoFactorChallengePage} />
+                    <Route path="/setup-2fa" component={SetupTwoFactorPage} />
+                    <Route path="/admin" component={DashboardPage} />
+                    <Route path="/admin/packages" component={PackagesPage} />
+                    <Route path="/admin/packages/:id" component={PackageDetailPage} />
+                    <Route path="/admin/mirrors" component={MirrorsPage} />
+                    <Route path="/admin/users" component={UsersPage} />
+                    <Route path="/admin/audit" component={AuditLogPage} />
+                    <Route path="*404" component={NotFoundPage} />
+                </Router>
+            </AuthProvider>
+        </ErrorBoundary>
     );
 };
