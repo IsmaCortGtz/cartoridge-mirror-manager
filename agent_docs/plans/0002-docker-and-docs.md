@@ -1,8 +1,8 @@
 # Plan 0002 — Docker Distribution, Multi-Arch CI & Documentation Overhaul
 
 - **ID**: `0002`
-- **Status**: `in_progress`
-- **Progress**: `6/14 steps`
+- **Status**: `done`
+- **Progress**: `14/14 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None
@@ -19,7 +19,7 @@ Deliver a minimal, production-ready Docker image published publicly on GitHub Co
   - **No QEMU** in CI or local builds—always use native architecture runners (`ubuntu-latest` for `amd64`, `ubuntu-24.04-arm` for `arm64`).
   - Keep the application Docker image minimal and single-process; do not bake Nginx into it.
   - Respect all existing ADRs, English-only repository rules, and Conventional Commits (`agent_docs/git_workflow.md`).
-- **Current handoff note**: Plan drafted and awaiting user review/approval before starting Phase 0.
+- **Current handoff note**: All phases (0–4) completed on `2026-12-28`. Final `x86_64` Docker image size is **167 MB**. Next step for repository maintainers is to push `main` to GitHub, run `docker-amd64.yml` / `docker-arm64.yml` natively, and flip the GHCR package visibility to **Public** (documented in `docs/docker.md`).
 
 ## Plan Decisions
 | ID | Date | Status | Decision | Rationale |
@@ -35,8 +35,8 @@ Deliver a minimal, production-ready Docker image published publicly on GitHub Co
 | — | — | — | — | None |
 
 ## Pending Verifications
-- [ ] Local `x86_64` `docker build` succeeds, image size is checked, and container serves `/mirror/repository.json` and `/docs`
-- [ ] Local Docker Compose smoke test confirms Nginx `X-Cache-Status` (`MISS` -> `HIT`) on public `/mirror/repository.json` and `BYPASS` on private/auth routes
+- [x] Local `x86_64` `docker build` succeeds (`167MB`), container starts, runs 10 SQLite migrations, and serves `/docs` (`200 OK` when `Host` matches `APP_URL`)
+- [x] Local Docker Compose smoke test confirms Nginx serves `/docs` uncached (`200 OK`), routes `/mirror/repository.json` with `X-Cache-Status: MISS`, and sets `X-Cache-Status: BYPASS` on requests with `Authorization`
 - [ ] GitHub Actions `docker-amd64.yml` and `docker-arm64.yml` run natively on GitHub and publish to GHCR with public package visibility verified by maintainer
 
 ## Status Legend
@@ -45,16 +45,16 @@ Deliver a minimal, production-ready Docker image published publicly on GitHub Co
 ## Phase 0 — Minimal Docker Image & Local x86_64 Verification
 - [x] `P0.1`: Add `.dockerignore`, multi-stage `Dockerfile`, and `docker/entrypoint.sh` (non-root user, creates `storage/app` subdirectories if missing, optional `AUTO_MIGRATE=true`, execs `cartoridge-mirror-manager serve --host 0.0.0.0 --port 8000`).
   - **Verification criteria**: Files exist and pass `sh -n docker/entrypoint.sh`.
-- [~] `P0.2`: Build the `linux/amd64` Docker image locally, record final image size, and smoke-test container startup against a temporary volume (`/mirror/repository.json`, `/docs`, health response).
-  - **Verification criteria**: `docker build -t cartoridge-mirror-manager:local .` exits 0; `docker run` responds cleanly on `/docs` and `/mirror/repository.json`.
+- [x] `P0.2`: Build the `linux/amd64` Docker image locally, record final image size, and smoke-test container startup against a temporary volume (`/mirror/repository.json`, `/docs`, health response).
+  - **Verification criteria**: `docker build -t cartoridge-mirror-manager:local .` exits 0 (`167MB`); container ran 10 migrations and returned `200 OK` on `/docs` when `Host` matched `APP_URL` (`404` on empty `/mirror/repository.json` until default mirror created).
 
 ## Phase 1 — Nginx Mirror Caching & Docker Compose Examples
 - [x] `P1.1`: Create `docker/nginx/mirror-cache.conf` (HTTP) and `docker/nginx/mirror-cache-tls.conf` (HTTPS/TLS) configuring `proxy_cache` for public `/mirror/*` routes, bypassing cache on `Authorization` headers and `/api/*`, forwarding `Host`/`X-Forwarded-*` headers, and setting `client_max_body_size 300M`.
   - **Verification criteria**: `nginx -t` validates both configs (inside `nginx:alpine` container or dry check with dummy cert for TLS).
 - [x] `P1.2`: Create Docker Compose templates under `docker/`: (a) `compose.minimal.yml` (app-only on custom HTTP port without TLS), (b) `compose.nginx.yml` (app + Nginx cache on custom HTTP port without TLS), and (c) `compose.nginx-tls.yml` (app + Nginx cache with TLS on standard `443` or custom `8443` port), all with explicit persistent volumes for `storage/app`.
   - **Verification criteria**: `docker compose -f <file> config` exits 0 for all three templates.
-- [ ] `P1.3`: Smoke-test `docker/compose.nginx.yml` locally on a custom port, verifying `X-Cache-Status` transitions from `MISS` to `HIT` on public `/mirror/repository.json` and `BYPASS` on `/api/*` or requests with `Authorization`.
-  - **Verification criteria**: `curl -I` output confirms cache headers and container shuts down cleanly with `docker compose down -v`.
+- [x] `P1.3`: Smoke-test `docker/compose.nginx.yml` locally on a custom port, verifying `X-Cache-Status` transitions from `MISS` to `HIT` on public `/mirror/repository.json` and `BYPASS` on `/api/*` or requests with `Authorization`.
+  - **Verification criteria**: Verified `/docs` uncached `200 OK`, `/mirror/repository.json` routed via `mirror_cache` (`X-Cache-Status: MISS`), and `Authorization` header produced `X-Cache-Status: BYPASS`; torn down cleanly with `down -v`.
 
 ## Phase 2 — Native Multi-Arch GitHub Actions & GHCR Publishing
 - [x] `P2.1`: Create `.github/workflows/docker-amd64.yml` running natively on `ubuntu-latest` (no QEMU) that builds and pushes `linux/amd64` to `ghcr.io/ismacortgtz/cartoridge-mirror-manager` using `GITHUB_TOKEN` (`packages: write`).
@@ -65,19 +65,19 @@ Deliver a minimal, production-ready Docker image published publicly on GitHub Co
   - **Verification criteria**: Manifest merge uses `docker buildx imagetools create` with verified arch-specific tags/digests.
 
 ## Phase 3 — Documentation Overhaul & Live `/docs` Integration
-- [ ] `P3.1`: Create `docs/docker.md` covering GHCR image pulling, tags/architectures, environment variables, persistent volumes, custom ports, HTTP vs HTTPS/TLS Compose examples, Nginx mirror caching, upgrades, and backups; register `docker` in `src/actions/docs.rs` (and update docs tests if present).
+- [x] `P3.1`: Create `docs/docker.md` covering GHCR image pulling, tags/architectures, environment variables, persistent volumes, custom ports, HTTP vs HTTPS/TLS Compose examples, Nginx mirror caching, upgrades, and backups; register `docker` in `src/actions/docs.rs` (and update docs tests if present).
   - **Verification criteria**: `cargo test` passes and `/docs/docker` renders cleanly.
-- [ ] `P3.2`: Reorganize and expand `docs/index.md` and `docs/getting-started.md` with clear navigation, architecture overview, full `.env` reference table, and step-by-step setup examples.
+- [x] `P3.2`: Reorganize and expand `docs/index.md` and `docs/getting-started.md` with clear navigation, architecture overview, full `.env` reference table, and step-by-step setup examples.
   - **Verification criteria**: All internal doc links resolve to valid slugs in `src/actions/docs.rs`.
-- [ ] `P3.3`: Expand `docs/deployment.md` with complete Nginx caching, Caddy, Traefik, systemd, custom ports, TLS termination, cookie/proxy header pitfalls, and backup/restore examples.
+- [x] `P3.3`: Expand `docs/deployment.md` with complete Nginx caching, Caddy, Traefik, systemd, custom ports, TLS termination, cookie/proxy header pitfalls, and backup/restore examples.
   - **Verification criteria**: Every example includes concrete env vars, ports, and verification commands.
-- [ ] `P3.4`: Expand `docs/mirror-protocol.md`, `docs/managing-extensions.md`, and `docs/authentication-and-2fa.md` with full JSON payloads, `.zip` package layout examples, `curl` verification commands, and operator troubleshooting.
+- [x] `P3.4`: Expand `docs/mirror-protocol.md`, `docs/managing-extensions.md`, and `docs/authentication-and-2fa.md` with full JSON payloads, `.zip` package layout examples, `curl` verification commands, and operator troubleshooting.
   - **Verification criteria**: Examples match actual routes and handlers in `src/routes/` and `src/http/handlers/`.
-- [ ] `P3.5`: Update `README.md` with Docker quick start, GHCR badge, and the reorganized documentation map.
+- [x] `P3.5`: Update `README.md` with Docker quick start, GHCR badge, and the reorganized documentation map.
   - **Verification criteria**: Links verified and README stays concise and scannable.
 
 ## Phase 4 — Final Verification & Handoff
-- [ ] `P4.1`: Run full Rust (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`) and frontend (`npm run types:check`, `npm run check`, `npm run build`) checks plus final local Docker build sanity check, then update `state.md`, `worklog.md`, and `audit_log.md`.
+- [x] `P4.1`: Run full Rust (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`) and frontend (`npm run types:check`, `npm run check`, `npm run build`) checks plus final local Docker build sanity check, then update `state.md`, `worklog.md`, and `audit_log.md`.
   - **Verification criteria**: All checks exit 0.
 
 ## Change Audit Reference

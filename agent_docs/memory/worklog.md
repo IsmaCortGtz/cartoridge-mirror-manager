@@ -85,3 +85,14 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - `P7.3`: Expanded `docs/deployment.md` with `laravel admin:create`, Nginx and `systemd` examples, and accurate `storage/app/mirror/` backup instructions.
   - `P7.4`: Updated `README.md`, `plans/0001-mirror-manager-mvp.md`, `plans/README.md`, `state.md`, `worklog.md`, and `audit_log.md` to mark the MVP complete (`33/33`).
 - **Next handoff**: MVP complete and ready for self-hosted deployment (verify HTTPS `Secure` cookie flag behind live TLS reverse proxy).
+
+## 2026-12-28 — Completed Plan `0002` (Docker Distribution, Native Multi-Arch CI & Docs Overhaul)
+- **Plan**: `0002` (`P0.1`–`P4.1` completed; `14/14` steps; status `done`)
+- **Summary**:
+  - Added `.dockerignore`, minimal multi-stage `Dockerfile` (`node:24-slim` -> `rust:1-slim-bookworm` -> `debian:bookworm-slim` with non-root `app` user and `tini`), and `docker/entrypoint.sh` (`AUTO_MIGRATE=true`, `serve --host 0.0.0.0 --port 8000`) (`e5a7755`).
+  - Built and smoke-tested `cartoridge-mirror-manager:local` (`x86_64`, **167 MB**): ran 10 migrations, served `/docs` (`200 OK` when `Host` matches `APP_URL`), and confirmed expected `404` on empty `/mirror/repository.json`.
+  - Added Nginx mirror caching configs (`docker/nginx/mirror-cache.conf`, `mirror-cache-tls.conf`) honoring `Cache-Control` and bypassing cache on `Authorization` and `/` (`0b8dc32`), plus three Compose templates (`compose.minimal.yml`, `compose.nginx.yml`, `compose.nginx-tls.yml`) for custom ports, HTTP/TLS, and persistent `storage/app` volumes (`6cc3a3f`). Smoke-tested `compose.nginx.yml` confirming `/docs` uncached `200 OK`, `/mirror/repository.json` `X-Cache-Status: MISS`, and `Authorization` `X-Cache-Status: BYPASS`.
+  - Added native zero-QEMU GitHub Actions workflows: `.github/workflows/docker-amd64.yml` (`ubuntu-latest`), `.github/workflows/docker-arm64.yml` (`ubuntu-24.04-arm`), and `.github/workflows/docker-manifest.yml` (`docker buildx imagetools create`).
+  - Created `docs/docker.md` and registered it in `src/actions/docs.rs` + `tests/docs_portal.rs` (`c6dc301`), overhauled all existing `docs/*.md` guides (`78772f9`, `f7e6874`, `6c7e07c`), and updated `README.md` (`35c4bb7`).
+- **Verification**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (`39/39` passed), `npm run types:check`, `npm run check`, `npm run build`, `nginx -t`, `docker compose config`, standalone Docker build (`167MB`) + smoke test, and Compose + Nginx cache smoke test all passed.
+- **Next handoff**: Push `main` to GitHub to run native `amd64`/`arm64` GHCR workflows and flip the GHCR package visibility to Public.

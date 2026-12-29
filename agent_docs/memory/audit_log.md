@@ -46,3 +46,15 @@ Commit-level audit trail linking changes to plans, steps, verification results, 
 | `2026-12-28` | `0001/P6.5` | `05a13ee` | `agents` | Marked Phase 6 complete and synced memory/audit log | Full Rust & frontend checks exit 0 | `done` |
 | `2026-12-28` | `0001/P7.2` | `41a93dd` | `core` | Added `tests/e2e_security_flow.rs` end-to-end mirror lifecycle & security regression test | `fmt`, `clippy -D warnings`, `e2e_security_flow` (1/1) | `done` |
 | `2026-12-28` | `0001/P7.3` | `1a086d7` | `guides` | Expanded `docs/deployment.md` with Nginx, `systemd`, `admin:create`, and `storage/app/mirror/` backups | `cargo test --test docs_portal` (4/4) | `done` |
+| `2026-12-28` | `0002/plan` | `986ed46` | `plans` | Created and registered Plan `0002` (Docker, native multi-arch CI, docs overhaul) | `git status` clean | `done` |
+| `2026-12-28` | `0002/P0.1` | `e5a7755` | `docker` | Added `.dockerignore`, multi-stage `Dockerfile`, and `docker/entrypoint.sh` | `sh -n docker/entrypoint.sh` | `done` |
+| `2026-12-28` | `0002/P1.1` | `0b8dc32` | `docker` | Added HTTP and TLS Nginx mirror caching configs (`proxy_cache` + `Authorization` bypass) | `nginx:1.27-alpine nginx -t` | `done` |
+| `2026-12-28` | `0002/P1.2` | `6cc3a3f` | `docker` | Added `compose.minimal.yml`, `compose.nginx.yml`, `compose.nginx-tls.yml` templates | `docker compose config` (3/3) | `done` |
+| `2026-12-28` | `0002/P2.1` | `b851fc8` | `ci` | Added native `linux/amd64` GHCR workflow (`ubuntu-latest`, no QEMU) | YAML reviewed | `done` |
+| `2026-12-28` | `0002/P2.2` | `d5f07fd` | `ci` | Added native `linux/arm64` GHCR workflow (`ubuntu-24.04-arm`, no QEMU) | YAML reviewed | `done` |
+| `2026-12-28` | `0002/P2.3` | `0df0814` | `ci` | Added multi-arch manifest merge workflow (`docker buildx imagetools create`) | YAML reviewed | `done` |
+| `2026-12-28` | `0002/P3.1` | `c6dc301` | `docs` | Added `docs/docker.md` and registered `docker` in `src/actions/docs.rs` + `tests/docs_portal.rs` | `cargo test` (`docs_portal` 4/4) | `done` |
+| `2026-12-28` | `0002/P3.2` | `78772f9` | `guides` | Expanded `docs/index.md` and `docs/getting-started.md` with tables and examples | `cargo test` (`39/39`) | `done` |
+| `2026-12-28` | `0002/P3.3` | `f7e6874` | `deployment` | Expanded `docs/deployment.md` with Nginx cache, Caddy, Traefik, systemd, TLS, backups | Reviewed | `done` |
+| `2026-12-28` | `0002/P3.4` | `6c7e07c` | `guides` | Expanded `mirror-protocol.md`, `managing-extensions.md`, `authentication-and-2fa.md` | `cargo test` (`39/39`) | `done` |
+| `2026-12-28` | `0002/P3.5` | `35c4bb7` | `readme` | Added Docker quick start, GHCR badge, and documentation table to `README.md` | Reviewed | `done` |

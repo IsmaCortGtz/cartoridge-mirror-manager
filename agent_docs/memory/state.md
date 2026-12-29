@@ -3,15 +3,15 @@
 Compact cold-start snapshot for session starts and handoffs. Update at the start and end of every session.
 
 - **Last updated**: `2026-12-28`
-- **Primary active plan**: [`0002-docker-and-docs.md`](../plans/0002-docker-and-docs.md) (`pending`, `0/14` steps)
+- **Primary active plan**: [`0002-docker-and-docs.md`](../plans/0002-docker-and-docs.md) (`done`, `14/14` steps)
 - **Secondary active plans**: None (completed: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md), `33/33` steps)
-- **Current phase**: `Plan 0002 awaiting approval (Docker, native multi-arch CI, docs overhaul)`
+- **Current phase**: `Plan 0002 complete (Docker, native multi-arch CI, docs overhaul)`
 - **In progress (`in_progress`)**: None
 - **Blockers / open questions**: None (`Q-001`–`Q-006` resolved `2026-12-28`; see [`open_questions.md`](./open_questions.md))
 
 ## Recommended Next Actions
 
-1. Review and approve Plan `0002` ([`0002-docker-and-docs.md`](../plans/0002-docker-and-docs.md)), then execute Phase 0 (`Dockerfile`, `.dockerignore`, `docker/entrypoint.sh`, and local `x86_64` build verification).
+1. Push `main` to GitHub to run native `docker-amd64.yml` (`ubuntu-latest`) and `docker-arm64.yml` (`ubuntu-24.04-arm`) GHCR builds, then flip the `cartoridge-mirror-manager` package visibility to **Public** under GitHub Packages settings (see `docs/docker.md`).
 
 ## Verified Local Toolchain (`2026-12-28`)
 

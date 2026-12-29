@@ -54,6 +54,9 @@ curl -fsS -H "Accept: text/markdown" http://localhost:8080/docs | head -n 5
 > [!IMPORTANT]
 > Never lose or rotate `APP_KEY` without a migration plan. It encrypts active sessions, TOTP 2FA secrets, and server-managed Ed25519 private signing keys stored in SQLite.
 
+> [!NOTE]
+> In production mode, `APP_URL` must match the incoming `Host` header (including non-standard ports); mismatched hosts return `400 Bad Request`. A brand-new database returns `404 Not Found` on `/mirror/repository.json` until you create and set a default mirror in the admin console.
+
 ## Persistent Volumes
 
 Everything stateful lives inside `/app/storage/app`:
