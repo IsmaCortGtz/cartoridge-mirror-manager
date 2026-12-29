@@ -13,14 +13,14 @@
 [![2FA](https://img.shields.io/badge/2FA-TOTP%20Mandatory-14B8A6.svg?style=flat-square)](./docs/authentication-and-2fa.md)
 [![Mirror Protocol](https://img.shields.io/badge/mirror-rnx%20index%20v1-6366F1.svg?style=flat-square)](./docs/mirror-protocol.md)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](./LICENSE)
-[![Status](https://img.shields.io/badge/status-Phase%200%20Complete%20(4%2F33)-22C55E.svg?style=flat-square)](./agent_docs/plans/0001-mirror-manager-mvp.md)
+[![Status](https://img.shields.io/badge/status-MVP%20Complete%20(33%2F33)-22C55E.svg?style=flat-square)](./agent_docs/plans/0001-mirror-manager-mvp.md)
 
 [Features](#features) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license)
 
 </div>
 
 > [!NOTE]
-> Phase 0 (environment, governance, docs, and architectural decisions) is complete (`4/33` steps). Ready to begin Phase 1 in [`agent_docs/plans/0001-mirror-manager-mvp.md`](./agent_docs/plans/0001-mirror-manager-mvp.md).
+> MVP Plan `0001` (Phases 0–7) is complete (`33/33` steps). See [`agent_docs/plans/0001-mirror-manager-mvp.md`](./agent_docs/plans/0001-mirror-manager-mvp.md).
 
 ## Features
 
@@ -29,7 +29,7 @@
 - **Strict Cookie Authentication**: Encrypted server-side database sessions, `HttpOnly`, `SameSite=Strict`, CSRF verification, and `Secure` cookies over HTTPS.
 - **CartoRidge Mirror Compatibility**: Serves `react-native-extended` Repository Index v1 (`schemaVersion: 1`) catalogs and SHA-256 verified `.zip` extension streams under `/mirror`.
 - **SolidJS + TypeScript Console**: Modern, fast admin SPA built with SolidJS v1 LTS, `@solidjs/router`, Tailwind CSS v4, and Vite Plus.
-- **Live Human Documentation**: Guides in [`docs/`](./docs/) serve as the single source of truth and will render inside the app at `/docs`.
+- **Live Human Documentation**: Guides in [`docs/`](./docs/) serve as the single source of truth and render live inside the app at `/docs`.
 
 ## Architecture
 
@@ -49,6 +49,7 @@ cp .env.example .env
 laravel key:generate
 npm install
 laravel migrate
+laravel admin:create
 npm run dev
 ```
 
@@ -61,7 +62,7 @@ npm run types:check && npm run check && npm run build
 
 ## Documentation
 
-- **Human-readable guides** (will also be served at `/docs` in Phase 5): [`docs/index.md`](./docs/index.md)
+- **Human-readable guides** (served live at `/docs`): [`docs/index.md`](./docs/index.md)
   - [Getting Started](./docs/getting-started.md)
   - [Authentication & 2FA](./docs/authentication-and-2fa.md)
   - [Mirror Protocol](./docs/mirror-protocol.md)

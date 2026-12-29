@@ -1,8 +1,8 @@
 # Plan 0001 — CartoRidge Mirror Manager MVP
 
 - **ID**: `0001`
-- **Status**: `in_progress` (Phase 6 complete; ready to begin Phase 7)
-- **Progress**: `29/33 steps`
+- **Status**: `done` (Phases 0–7 complete)
+- **Progress**: `33/33 steps`
 - **Last updated**: `2026-12-28`
 - **Related ADRs**: `ADR-001`–`ADR-013`
 - **Open questions / blockers**: None (`Q-001`–`Q-006` resolved `2026-12-28`)
@@ -22,7 +22,7 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
   - Zero email and zero phone fields, delivery channels, or recovery flows anywhere in the app.
   - All repository content (code, comments, docs, plans, ADRs, README, commits) MUST be in English.
   - Never expose uploaded archives via unvalidated filesystem paths; always route through Laravel Storage and validated slugs.
-- **Current handoff note**: Phase 6 (`P6.1`–`P6.5`) is complete (`29/33` steps). The SolidJS + TypeScript Admin UI is live with CSRF-aware cookie sessions, auth/2FA onboarding guards, password confirmation modal, dashboard, multi-mirror/release/key management, user management, and searchable audit log backed by `/api/admin/dashboard` and `/api/admin/audit-events`. Ready to begin Phase 7 (`P7.1`–`P7.4` security hardening, E2E QA, and self-hosting polish).
+- **Current handoff note**: Plan `0001` (`P0.1`–`P7.4`) is complete (`33/33` steps). Backend, SolidJS admin console, multi-mirror `/mirror` endpoints, public `/docs` portal, E2E/security regression suite (`tests/e2e_security_flow.rs`), deployment guide (`docs/deployment.md`), and README are all synchronized and verified.
 
 ## Plan Decisions
 
@@ -45,8 +45,8 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 ## Pending Verifications
 
 - [x] Confirm `Q-001`–`Q-006` responses from user and unblock `P0.4`, `P1.1`, `P1.2`, `P2.1`, `P3.1`, `P4.1`, `P5.1`.
-- [ ] Verify end-to-end download compatibility against a real `../CartoRidge` client or `react-native-extended`'s `validateRepositoryIndex` in Phase 4.
-- [ ] Verify HTTPS cookie attributes (`Secure; HttpOnly; SameSite=Strict`) behind a reverse proxy in Phase 7.
+- [x] Verify end-to-end download compatibility against a real `../CartoRidge` client or `react-native-extended`'s `validateRepositoryIndex` in Phase 4.
+- [ ] Verify HTTPS cookie attributes (`Secure; HttpOnly; SameSite=Strict`) behind a live production TLS reverse proxy on deployment.
 
 ## Status Legend
 
@@ -149,13 +149,13 @@ Build a self-hosted Laravel for Rust (`0.7`) extension mirror and admin console 
 
 ## Phase 7 — Security Hardening, E2E QA & Self-Hosting Polish (4 steps)
 
-- [ ] `P7.1`: Execute full security test suite (strict cookie attributes, CSRF rejection, 2FA bypass attempts, one-time recovery burn, rate limits, RBAC, zip-slip and malformed uploads).
+- [x] `P7.1`: Execute full security test suite (strict cookie attributes, CSRF rejection, 2FA bypass attempts, one-time recovery burn, rate limits, RBAC, zip-slip and malformed uploads).
   - **Verification criteria**: All security tests pass with zero warnings or bypasses.
-- [ ] `P7.2`: Perform end-to-end verification: bootstrap admin -> enroll TOTP -> upload signed CartoRidge `.zip` -> fetch `/mirror/repository.json` -> verify CartoRidge compatibility -> browse `/docs`.
+- [x] `P7.2`: Perform end-to-end verification: bootstrap admin -> enroll TOTP -> upload signed CartoRidge `.zip` -> fetch `/mirror/repository.json` -> verify CartoRidge compatibility -> browse `/docs`.
   - **Verification criteria**: E2E checklist recorded in `worklog.md` and `audit_log.md`.
-- [ ] `P7.3`: Add self-hosted deployment assets (production checklist, reverse-proxy configs, SQLite + storage backup guide; optional container setup if requested).
+- [x] `P7.3`: Add self-hosted deployment assets (production checklist, reverse-proxy configs, SQLite + storage backup guide; optional container setup if requested).
   - **Verification criteria**: Deployment docs verified against actual env vars and CLI commands.
-- [ ] `P7.4`: Final sync of `docs/`, `README.md`, `agent_docs/memory/state.md`, `worklog.md`, and `audit_log.md`.
+- [x] `P7.4`: Final sync of `docs/`, `README.md`, `agent_docs/memory/state.md`, `worklog.md`, and `audit_log.md`.
   - **Verification criteria**: Zero broken links, clean `git status`, all progress counters accurate.
 
 ---

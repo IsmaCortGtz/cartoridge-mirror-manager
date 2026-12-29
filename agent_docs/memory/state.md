@@ -3,15 +3,15 @@
 Compact cold-start snapshot for session starts and handoffs. Update at the start and end of every session.
 
 - **Last updated**: `2026-12-28`
-- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`in_progress`, `29/33` steps)
+- **Primary active plan**: [`0001-mirror-manager-mvp.md`](../plans/0001-mirror-manager-mvp.md) (`done`, `33/33` steps)
 - **Secondary active plans**: None
-- **Current phase**: `Phase 6 complete — Ready for Phase 7 (Security Hardening, E2E QA & Self-Hosting Polish)`
+- **Current phase**: `MVP complete (Phases 0–7 finished)`
 - **In progress (`in_progress`)**: None
 - **Blockers / open questions**: None (`Q-001`–`Q-006` resolved `2026-12-28`; see [`open_questions.md`](./open_questions.md))
 
 ## Recommended Next Actions
 
-1. Begin Phase 7 with `0001/P7.1` (security hardening test sweep and E2E verification).
+1. Deploy behind TLS reverse proxy following `docs/deployment.md`, run `laravel migrate --force`, bootstrap admin via `laravel admin:create`, and verify HTTPS `Secure` cookie attributes in production.
 
 ## Verified Local Toolchain (`2026-12-28`)
 
@@ -21,4 +21,4 @@ Compact cold-start snapshot for session starts and handoffs. Update at the start
 - **Frontend**: `solid-js ^1.9.21`, `@solidjs/router ^1.0.3`, `vite-plugin-solid ^2.11.17`, `tailwindcss ^4.3.3`, `typescript ^5.9.3`, `vite-plus 1.8.0`
 - **Database**: SQLite (WAL mode in `storage/app/database.sqlite`; `sqlite::memory:` in tests)
 - **Session defaults**: `SESSION_DRIVER=database`, `SESSION_ENCRYPT=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=strict`
-- **Latest checks**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (`38/38` passed), `npm run types:check`, `npm run check`, `npm run build` — all exit 0
+- **Latest checks**: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (`39/39` passed), `npm run types:check`, `npm run check`, `npm run build` — all exit 0

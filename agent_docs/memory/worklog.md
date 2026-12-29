@@ -77,3 +77,11 @@ Concise chronological log of sessions and handoffs. All entries MUST be in **Eng
   - `P6.2` (`e631134`): Added `LoginPage.tsx`, `TwoFactorChallengePage.tsx` (TOTP & recovery codes), and `SetupTwoFactorPage.tsx` (QR SVG + manual key + 8 recovery codes).
   - `P6.3`–`P6.5` (`30f347d`): Added `DashboardPage.tsx`, `MirrorsPage.tsx` (mirrors, multipart `.zip` upload with optional signing, extensions/releases, Ed25519 keys), `UsersPage.tsx`, and `AuditLogPage.tsx`, and wired all routes in `RootApp.tsx`.
 - **Next handoff**: Ready to begin Phase 7 (`P7.1`–`P7.4` security hardening, E2E QA, and self-hosting polish).
+
+## 2026-12-28 — Completed Phase 7 (`P7.1`–`P7.4`) & MVP Plan `0001`
+- **Plan**: `0001` (`P7.1`–`P7.4` completed; `33/33` steps; status `done`)
+- **Summary**:
+  - `P7.1` & `P7.2` (`41a93dd`): Added `tests/e2e_security_flow.rs` exercising unauthenticated `401` guards, strict `HttpOnly` + `SameSite=Strict` cookies, mandatory TOTP 2FA enrollment (`8` recovery codes), admin dashboard & audit RBAC, default mirror creation, real `sample-realm.zip` upload with signing, `repository.json` v1 SHA-256 download parity, and public `/docs` + `/api/docs/deployment`.
+  - `P7.3`: Expanded `docs/deployment.md` with `laravel admin:create`, Nginx and `systemd` examples, and accurate `storage/app/mirror/` backup instructions.
+  - `P7.4`: Updated `README.md`, `plans/0001-mirror-manager-mvp.md`, `plans/README.md`, `state.md`, `worklog.md`, and `audit_log.md` to mark the MVP complete (`33/33`).
+- **Next handoff**: MVP complete and ready for self-hosted deployment (verify HTTPS `Secure` cookie flag behind live TLS reverse proxy).
