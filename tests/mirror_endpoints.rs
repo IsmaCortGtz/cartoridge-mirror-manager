@@ -145,20 +145,15 @@ async fn mirror_index_matches_strict_rnx_contract_and_serves_assets(app: Applica
     );
     assert_eq!(ext["latestVersion"], "1.2.0");
 
-    let preview = &ext["metadata"]["cartoridge"];
-    assert_only_allowed_keys(
-        preview,
-        &[
-            "apiVersion",
-            "coverUrl",
-            "supportedLocales",
-            "layerCount",
-            "poiCount",
-            "tags",
-        ],
-        "metadata.cartoridge",
+    let meta = &ext["metadata"]["cartoridge"];
+    assert_eq!(meta["apiVersion"], "1.0");
+    assert_eq!(meta["layers"].as_array().map(Vec::len), Some(2));
+    assert!(meta.get("coverUrl").is_none());
+    assert!(
+        ext["iconUrl"]
+            .as_str()
+            .is_some_and(|u| u.ends_with("/assets/org.cartoridge.contract/icon"))
     );
-    assert_eq!(preview["layerCount"], 2);
 
     let rel = &ext["releases"][0];
     assert_only_allowed_keys(
@@ -207,9 +202,13 @@ async fn mirror_index_matches_strict_rnx_contract_and_serves_assets(app: Applica
 
     app.get("/mirror/assets/org.cartoridge.contract/cover")
         .await
+        .assert_not_found();
+    app.get("/mirror/assets/org.cartoridge.contract/icon")
+        .await
         .assert_ok()
         .assert_header("content-type", "image/webp");
-    app.get("/mirror/assets/org.cartoridge.contract/icon")
+    app.get(format!("/api/admin/extensions/{}/icon", v2.extension.id))
+        .acting_as(&admin)
         .await
         .assert_ok()
         .assert_header("content-type", "image/webp");

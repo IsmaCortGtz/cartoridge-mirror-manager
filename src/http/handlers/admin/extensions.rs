@@ -1,5 +1,5 @@
 use laravel::auth::Authenticated;
-use laravel::http::NoContent;
+use laravel::http::{NoContent, header};
 use laravel::model::update;
 use laravel::prelude::*;
 use laravel::validation::{Sometimes, ValidRequest};
@@ -44,6 +44,29 @@ pub async fn show(Authenticated(actor): Authenticated<User>, extension: Extensio
         "extension": extension,
         "releases": releases,
     })))
+}
+
+pub async fn icon(Authenticated(actor): Authenticated<User>, extension: Extension) -> laravel::Result<Response> {
+    actor.authorize(ExtensionPolicy::view, &extension).await?;
+
+    let path = extension.icon_path.as_deref().or_abort(404)?;
+    let bytes = match mirror_storage::disk()?.get(path).await {
+        Ok(data) => data,
+        Err(err) if err.is::<laravel::storage::NotFound>() => return Err(laravel::abort(404)),
+        Err(err) => return Err(err),
+    };
+
+    let content_type = match path.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
+        Some("webp") => "image/webp",
+        Some("png") => "image/png",
+        Some("jpg" | "jpeg") => "image/jpeg",
+        Some("svg") => "image/svg+xml",
+        _ => "application/octet-stream",
+    };
+
+    Ok(Response::new(bytes)
+        .with_header(header::CONTENT_TYPE.as_str(), content_type)
+        .with_header(header::CACHE_CONTROL.as_str(), "private, max-age=300"))
 }
 
 pub async fn update_extension(

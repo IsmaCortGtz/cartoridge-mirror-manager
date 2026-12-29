@@ -65,7 +65,7 @@ impl ExtensionFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Extension> {
         create!(Extension {
             mirror: Mirror::factory(),
-            extension_id: format!("org.cartoridge.{}", fake.unique().slug()),
+            extension_id: format!("org.example.{}", fake.unique().slug()),
             name: fake.words(2),
             author: fake.name(),
         })

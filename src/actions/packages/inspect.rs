@@ -52,8 +52,8 @@ pub enum PackageError {
     MissingManifest,
     #[error("invalid manifest.json: {0}")]
     InvalidManifest(String),
-    #[error("invalid metadata.cartoridge: {0}")]
-    InvalidCartoRidgeMetadata(String),
+    #[error("manifest failed mirror JSON Schema validation: {0}")]
+    ManifestSchemaViolation(String),
     #[error("orphan file not declared in manifest: '{0}'")]
     OrphanFile(String),
     #[error("declared file missing from archive: '{0}'")]
@@ -82,11 +82,10 @@ pub struct InspectedPackage {
     pub license: Option<String>,
     pub keywords: Vec<String>,
     pub permissions: Vec<String>,
-    pub cartoridge_preview: Value,
+    pub metadata: Value,
     pub archive_sha256: String,
     pub archive_size: i64,
     pub signature: Option<VerifiedSignature>,
-    pub extracted_cover: Option<(String, Vec<u8>)>,
     pub extracted_icon: Option<(String, Vec<u8>)>,
     pub manifest_bytes: Vec<u8>,
 }
@@ -122,7 +121,11 @@ struct RawFileEntry {
     size: u64,
 }
 
-pub fn inspect_zip(zip_bytes: &[u8], limits: &PackageLimits) -> Result<InspectedPackage, PackageError> {
+pub fn inspect_zip(
+    zip_bytes: &[u8],
+    limits: &PackageLimits,
+    manifest_schema: Option<&str>,
+) -> Result<InspectedPackage, PackageError> {
     if zip_bytes.len() > limits.max_archive_bytes {
         return Err(PackageError::ArchiveTooLarge(limits.max_archive_bytes));
     }
@@ -197,11 +200,17 @@ pub fn inspect_zip(zip_bytes: &[u8], limits: &PackageLimits) -> Result<Inspected
     let manifest_bytes = entries.remove("manifest.json").ok_or(PackageError::MissingManifest)?;
     let sig_bytes = entries.remove("manifest.sig");
 
-    let manifest: RawManifest =
+    let manifest_value: Value =
         serde_json::from_slice(&manifest_bytes).map_err(|err| PackageError::InvalidManifest(err.to_string()))?;
+    let manifest: RawManifest =
+        serde_json::from_value(manifest_value.clone()).map_err(|err| PackageError::InvalidManifest(err.to_string()))?;
 
     validate_manifest_core(&manifest)?;
-    let (cartoridge_preview, cover_asset) = validate_and_extract_cartoridge(manifest.metadata.as_ref())?;
+    if let Some(schema_raw) = manifest_schema.map(str::trim).filter(|s| !s.is_empty()) {
+        validate_manifest_against_schema(&manifest_value, schema_raw)?;
+    }
+
+    let metadata = manifest.metadata.unwrap_or_else(|| json!({}));
 
     let mut declared_paths = HashSet::new();
     for declared in manifest.assets.iter().chain(manifest.functions.iter()) {
@@ -241,7 +250,6 @@ pub fn inspect_zip(zip_bytes: &[u8], limits: &PackageLimits) -> Result<Inspected
         None => None,
     };
 
-    let extracted_cover = cover_asset.and_then(|path| extract_asset(&entries, &path));
     let extracted_icon = manifest.icon.as_deref().and_then(|path| extract_asset(&entries, path));
 
     Ok(InspectedPackage {
@@ -255,11 +263,10 @@ pub fn inspect_zip(zip_bytes: &[u8], limits: &PackageLimits) -> Result<Inspected
         license: manifest.license,
         keywords: manifest.keywords,
         permissions: manifest.permissions,
-        cartoridge_preview,
+        metadata,
         archive_sha256: sha256_hex(zip_bytes),
         archive_size: zip_bytes.len() as i64,
         signature,
-        extracted_cover,
         extracted_icon,
         manifest_bytes,
     })
@@ -316,87 +323,15 @@ fn validate_manifest_core(manifest: &RawManifest) -> Result<(), PackageError> {
     Ok(())
 }
 
-fn validate_and_extract_cartoridge(metadata: Option<&Value>) -> Result<(Value, Option<String>), PackageError> {
-    let meta = metadata
-        .and_then(|value| value.get("cartoridge"))
-        .and_then(Value::as_object)
-        .ok_or_else(|| PackageError::InvalidCartoRidgeMetadata("missing metadata.cartoridge object".to_owned()))?;
-
-    let api_version = meta
-        .get("apiVersion")
-        .and_then(Value::as_str)
-        .filter(|value| !value.trim().is_empty())
-        .ok_or_else(|| PackageError::InvalidCartoRidgeMetadata("missing apiVersion".to_owned()))?;
-
-    let game = meta
-        .get("game")
-        .and_then(Value::as_object)
-        .ok_or_else(|| PackageError::InvalidCartoRidgeMetadata("missing game object".to_owned()))?;
-    if game
-        .get("titleKey")
-        .and_then(Value::as_str)
-        .is_none_or(|v| v.trim().is_empty())
-    {
-        return Err(PackageError::InvalidCartoRidgeMetadata(
-            "missing game.titleKey".to_owned(),
-        ));
+fn validate_manifest_against_schema(manifest: &Value, schema_raw: &str) -> Result<(), PackageError> {
+    let schema_value: Value = serde_json::from_str(schema_raw)
+        .map_err(|err| PackageError::ManifestSchemaViolation(format!("invalid mirror schema JSON: {err}")))?;
+    let validator = jsonschema::validator_for(&schema_value)
+        .map_err(|err| PackageError::ManifestSchemaViolation(format!("invalid mirror JSON Schema: {err}")))?;
+    if let Err(err) = validator.validate(manifest) {
+        return Err(PackageError::ManifestSchemaViolation(err.to_string()));
     }
-
-    let i18n = meta
-        .get("i18n")
-        .and_then(Value::as_object)
-        .ok_or_else(|| PackageError::InvalidCartoRidgeMetadata("missing i18n object".to_owned()))?;
-    if i18n
-        .get("defaultLocale")
-        .and_then(Value::as_str)
-        .is_none_or(|v| v.trim().len() < 2)
-    {
-        return Err(PackageError::InvalidCartoRidgeMetadata(
-            "missing or invalid i18n.defaultLocale".to_owned(),
-        ));
-    }
-    let supported_locales: Vec<String> = i18n
-        .get("supportedLocales")
-        .and_then(Value::as_array)
-        .filter(|arr| !arr.is_empty())
-        .map(|arr| arr.iter().filter_map(Value::as_str).map(str::to_owned).collect())
-        .ok_or_else(|| PackageError::InvalidCartoRidgeMetadata("missing i18n.supportedLocales".to_owned()))?;
-
-    if meta.get("dataSource").and_then(Value::as_object).is_none() {
-        return Err(PackageError::InvalidCartoRidgeMetadata(
-            "missing dataSource object".to_owned(),
-        ));
-    }
-
-    let layers = meta
-        .get("layers")
-        .and_then(Value::as_array)
-        .filter(|arr| !arr.is_empty())
-        .ok_or_else(|| PackageError::InvalidCartoRidgeMetadata("layers must be a non-empty array".to_owned()))?;
-
-    if meta
-        .get("categories")
-        .and_then(Value::as_array)
-        .is_none_or(Vec::is_empty)
-    {
-        return Err(PackageError::InvalidCartoRidgeMetadata(
-            "categories must be a non-empty array".to_owned(),
-        ));
-    }
-
-    let cover_asset = game
-        .get("coverAsset")
-        .and_then(Value::as_str)
-        .filter(|value| !value.trim().is_empty())
-        .map(str::to_owned);
-
-    let preview = json!({
-        "apiVersion": api_version,
-        "supportedLocales": supported_locales,
-        "layerCount": layers.len(),
-    });
-
-    Ok((preview, cover_asset))
+    Ok(())
 }
 
 fn extract_asset(entries: &HashMap<String, Vec<u8>>, path: &str) -> Option<(String, Vec<u8>)> {

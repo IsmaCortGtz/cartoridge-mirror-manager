@@ -4,7 +4,7 @@ use laravel::cache;
 use laravel::prelude::ToSpan;
 use semver::Version;
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::models::{Extension, ExtensionRelease, Mirror, SigningKey};
 
@@ -160,7 +160,7 @@ pub async fn build_index_json(mirror: &Mirror, base_url: &str, use_slug_prefix: 
             .as_ref()
             .map(|_| format!("{prefix}/assets/{}/icon", ext.extension_id));
 
-        let metadata = build_extension_metadata(&ext, &prefix);
+        let metadata = build_extension_metadata(&ext);
 
         entries.push(RepositoryExtensionEntry {
             id: ext.extension_id.clone(),
@@ -192,19 +192,8 @@ pub async fn build_index_json(mirror: &Mirror, base_url: &str, use_slug_prefix: 
     serde_json::to_string(&index).map_err(|err| laravel::Error::msg(format!("failed to serialize index: {err}")))
 }
 
-fn build_extension_metadata(ext: &Extension, prefix: &str) -> Option<Value> {
-    let mut metadata = ext.metadata.clone();
-    if ext.cover_path.is_some() {
-        let cover_url = format!("{prefix}/assets/{}/cover", ext.extension_id);
-        if let Some(root) = metadata.as_object_mut() {
-            let entry = root.entry("cartoridge").or_insert_with(|| json!({}));
-            if let Some(cartoridge) = entry.as_object_mut() {
-                cartoridge.insert("coverUrl".to_owned(), Value::String(cover_url));
-            }
-        }
-    }
-
-    match metadata {
+fn build_extension_metadata(ext: &Extension) -> Option<Value> {
+    match ext.metadata.clone() {
         Value::Object(map) if map.is_empty() => None,
         Value::Null => None,
         other => Some(other),

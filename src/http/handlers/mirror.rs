@@ -32,22 +32,9 @@ pub async fn slug_download(
     serve_download(mirror, &extension_id, &version_zip, request).await
 }
 
-pub async fn default_cover(Params(extension_id): Params<String>, request: Request) -> laravel::Result<Response> {
-    let mirror = find_default_mirror().await?;
-    serve_asset(mirror, &extension_id, AssetKind::Cover, request).await
-}
-
-pub async fn slug_cover(
-    Params((slug, extension_id)): Params<(String, String)>,
-    request: Request,
-) -> laravel::Result<Response> {
-    let mirror = find_mirror_by_slug(&slug).await?;
-    serve_asset(mirror, &extension_id, AssetKind::Cover, request).await
-}
-
 pub async fn default_icon(Params(extension_id): Params<String>, request: Request) -> laravel::Result<Response> {
     let mirror = find_default_mirror().await?;
-    serve_asset(mirror, &extension_id, AssetKind::Icon, request).await
+    serve_icon(mirror, &extension_id, request).await
 }
 
 pub async fn slug_icon(
@@ -55,12 +42,7 @@ pub async fn slug_icon(
     request: Request,
 ) -> laravel::Result<Response> {
     let mirror = find_mirror_by_slug(&slug).await?;
-    serve_asset(mirror, &extension_id, AssetKind::Icon, request).await
-}
-
-enum AssetKind {
-    Cover,
-    Icon,
+    serve_icon(mirror, &extension_id, request).await
 }
 
 async fn serve_index(mirror: Mirror, request: Request, use_slug_prefix: bool) -> laravel::Result<Response> {
@@ -142,12 +124,7 @@ async fn serve_download(
         .with_header(header::CACHE_CONTROL.as_str(), cache_control))
 }
 
-async fn serve_asset(
-    mirror: Mirror,
-    extension_id: &str,
-    kind: AssetKind,
-    request: Request,
-) -> laravel::Result<Response> {
+async fn serve_icon(mirror: Mirror, extension_id: &str, request: Request) -> laravel::Result<Response> {
     authorize_mirror(&mirror, &request)?;
 
     let extension = Extension::query()
@@ -160,11 +137,7 @@ async fn serve_asset(
         .await?
         .or_abort(404)?;
 
-    let path = match kind {
-        AssetKind::Cover => extension.cover_path.as_deref(),
-        AssetKind::Icon => extension.icon_path.as_deref(),
-    }
-    .or_abort(404)?;
+    let path = extension.icon_path.as_deref().or_abort(404)?;
 
     let bytes = match mirror_storage::disk()?.get(path).await {
         Ok(data) => data,

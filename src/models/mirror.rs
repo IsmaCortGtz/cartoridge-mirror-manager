@@ -20,6 +20,7 @@ pub struct Mirror {
     pub name: String,
     pub description: Option<String>,
     pub public_url: Option<String>,
+    pub manifest_schema: Option<String>,
     #[default]
     pub is_default: bool,
     #[default]

@@ -22,6 +22,7 @@ pub struct CreateMirrorInput {
     description: Option<String>,
     #[validate(max_length(512))]
     public_url: Option<String>,
+    manifest_schema: Option<String>,
     #[serde(default)]
     is_default: bool,
     access_mode: Option<MirrorAccessMode>,
@@ -42,6 +43,7 @@ pub struct UpdateMirrorInput {
     description: Sometimes<Option<String>>,
     #[validate(max_length(512))]
     public_url: Sometimes<Option<String>>,
+    manifest_schema: Sometimes<Option<String>>,
     is_default: Sometimes<bool>,
     access_mode: Sometimes<MirrorAccessMode>,
     #[validate(max_length(64))]
@@ -87,11 +89,17 @@ pub async fn store(
         (MirrorAccessMode::Public, _) => (None, None),
     };
 
+    let manifest_schema = match normalize_and_validate_schema(form.manifest_schema) {
+        Ok(schema) => schema,
+        Err(msg) => return Ok(schema_error_response(&msg)),
+    };
+
     let mirror = create!(Mirror {
         slug: &form.slug,
         name: &form.name,
         description: form.description,
         public_url: form.public_url,
+        manifest_schema,
         is_default: form.is_default,
         access_mode,
         read_token_hash: token_hash,
@@ -134,7 +142,7 @@ pub async fn update_mirror(
     Authenticated(actor): Authenticated<User>,
     mut mirror: Mirror,
     input: ValidRequest<UpdateMirrorInput>,
-) -> laravel::Result<Json<Value>> {
+) -> laravel::Result<Response> {
     actor.authorize(MirrorPolicy::update, &mirror).await?;
 
     let (form, request) = input.into_parts();
@@ -152,6 +160,13 @@ pub async fn update_mirror(
     }
     if let Sometimes::Present(public_url) = form.public_url {
         update!(mirror { public_url }).await?;
+    }
+    if let Sometimes::Present(raw_schema) = form.manifest_schema {
+        let manifest_schema = match normalize_and_validate_schema(raw_schema) {
+            Ok(schema) => schema,
+            Err(msg) => return Ok(schema_error_response(&msg)),
+        };
+        update!(mirror { manifest_schema }).await?;
     }
     if let Sometimes::Present(is_default) = form.is_default {
         update!(mirror { is_default }).await?;
@@ -225,7 +240,7 @@ pub async fn update_mirror(
         body["plain_read_token"] = json!(token);
     }
 
-    Ok(Json(body))
+    Ok(Json(body).into_response())
 }
 
 pub async fn destroy(
@@ -282,4 +297,32 @@ fn hash_token(token: &str) -> String {
         let _ = write!(hex, "{byte:02x}");
     }
     hex
+}
+
+fn schema_error_response(message: &str) -> Response {
+    let mut response = Json(json!({
+        "message": message,
+        "errors": {
+            "manifest_schema": [message]
+        }
+    }))
+    .into_response();
+    *response.status_mut() = StatusCode::UNPROCESSABLE_ENTITY;
+    response
+}
+
+fn normalize_and_validate_schema(raw: Option<String>) -> Result<Option<String>, String> {
+    let Some(trimmed) = raw.map(|s| s.trim().to_owned()).filter(|s| !s.is_empty()) else {
+        return Ok(None);
+    };
+
+    let value: Value = serde_json::from_str(&trimmed).map_err(|err| format!("Invalid JSON syntax: {err}"))?;
+
+    if !value.is_object() {
+        return Err("Manifest schema must be a JSON object.".to_owned());
+    }
+
+    jsonschema::validator_for(&value).map_err(|err| format!("Invalid JSON Schema: {err}"))?;
+
+    Ok(Some(trimmed))
 }

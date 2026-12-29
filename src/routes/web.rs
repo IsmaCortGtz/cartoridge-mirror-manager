@@ -69,6 +69,7 @@ pub fn routes(route: &mut Router) {
 
             route.get("/mirrors/{mirror}/extensions", admin::extensions::index);
             route.get("/extensions/{extension}", admin::extensions::show);
+            route.get("/extensions/{extension}/icon", admin::extensions::icon);
             route.patch("/extensions/{extension}", admin::extensions::update_extension);
 
             route.get("/extensions/{extension}/releases", admin::releases::index);

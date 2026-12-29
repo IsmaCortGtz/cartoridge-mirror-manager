@@ -38,19 +38,19 @@ fn build_cartoridge_zip(
     let manifest = json!({
         "manifestVersion": 1,
         "id": extension_id,
-        "name": "Test Realm",
+        "name": "Test Extension",
         "version": version,
-        "author": "CartoRidge QA",
+        "author": "RN-Extended QA",
         "requiredLibraryVersion": ">=0.2.0",
         "requiredAppVersion": ">=1.0.0",
         "description": "Synthetic test extension",
         "license": "GPL-3.0-only",
-        "keywords": ["test", "map"],
-        "icon": "assets/cover.webp",
-        "permissions": ["progress.read"],
+        "keywords": ["test", "extension"],
+        "icon": "assets/icon.webp",
+        "permissions": ["storage.read"],
         "assets": [
             {
-                "path": "assets/cover.webp",
+                "path": "assets/icon.webp",
                 "sha256": cover_hash,
                 "size": cover_bytes.len(),
                 "mimeType": "image/webp"
@@ -58,44 +58,8 @@ fn build_cartoridge_zip(
         ],
         "functions": [],
         "metadata": {
-            "cartoridge": {
-                "apiVersion": "1.0",
-                "game": {
-                    "titleKey": "game.title",
-                    "coverAsset": "assets/cover.webp"
-                },
-                "i18n": {
-                    "defaultLocale": "en",
-                    "supportedLocales": ["en", "es"]
-                },
-                "dataSource": {
-                    "type": "json",
-                    "path": "assets/cover.webp"
-                },
-                "layers": [
-                    {
-                        "id": "surface",
-                        "nameKey": "layers.surface",
-                        "order": 1,
-                        "defaultVisible": true,
-                        "tileSource": { "type": "image", "path": "assets/cover.webp" },
-                        "tileSize": 256,
-                        "minZoom": 0,
-                        "maxZoom": 2,
-                        "bounds": [0, 0, 1024, 1024],
-                        "crs": "cartesian"
-                    }
-                ],
-                "categories": [
-                    {
-                        "id": "landmark",
-                        "nameKey": "categories.landmark",
-                        "iconAsset": "assets/cover.webp",
-                        "defaultVisible": true,
-                        "trackable": true
-                    }
-                ]
-            }
+            "category": "utility",
+            "apiVersion": "1.0"
         }
     });
 
@@ -108,7 +72,7 @@ fn build_cartoridge_zip(
         writer.start_file("manifest.json", opts).unwrap();
         writer.write_all(&manifest_bytes).unwrap();
 
-        writer.start_file("assets/cover.webp", opts).unwrap();
+        writer.start_file("assets/icon.webp", opts).unwrap();
         writer.write_all(cover_bytes).unwrap();
 
         if let Some(orphan) = orphan_entry {
@@ -129,28 +93,45 @@ fn build_cartoridge_zip(
 
 #[laravel::test]
 fn inspect_zip_accepts_unsigned_and_signed_packages() -> laravel::Result<()> {
-    let unsigned = build_cartoridge_zip("org.cartoridge.test", "1.0.0", None, false, None);
-    let inspected = inspect_zip(&unsigned, &PackageLimits::default()).expect("unsigned zip should pass");
-    assert_eq!(inspected.id, "org.cartoridge.test");
+    let unsigned = build_cartoridge_zip("org.example.test", "1.0.0", None, false, None);
+    let inspected = inspect_zip(&unsigned, &PackageLimits::default(), None).expect("unsigned zip should pass");
+    assert_eq!(inspected.id, "org.example.test");
     assert_eq!(inspected.version, "1.0.0");
     assert!(inspected.signature.is_none());
-    assert!(inspected.extracted_cover.is_some());
+    assert!(inspected.extracted_icon.is_some());
+    assert_eq!(inspected.metadata["category"], "utility");
 
     let kp = signing::generate_keypair();
-    let signed = build_cartoridge_zip(
-        "org.cartoridge.test",
-        "1.0.1",
-        Some(&kp.private_key_base64),
-        false,
-        None,
-    );
-    let inspected_signed = inspect_zip(&signed, &PackageLimits::default()).expect("signed zip should pass");
+    let signed = build_cartoridge_zip("org.example.test", "1.0.1", Some(&kp.private_key_base64), false, None);
+    let inspected_signed = inspect_zip(&signed, &PackageLimits::default(), None).expect("signed zip should pass");
     assert_eq!(
         inspected_signed.signature.as_ref().map(|sig| sig.fingerprint.as_str()),
         Some(kp.fingerprint.as_str())
     );
 
     Ok(())
+}
+
+#[laravel::test]
+fn inspect_zip_enforces_manifest_json_schema() {
+    let schema = json!({
+        "type": "object",
+        "required": ["id", "metadata"],
+        "properties": {
+            "id": { "type": "string", "pattern": "^org\\.example\\." },
+            "metadata": {
+                "type": "object",
+                "required": ["category", "apiVersion"]
+            }
+        }
+    })
+    .to_string();
+
+    let valid = build_cartoridge_zip("org.example.plugin", "1.0.0", None, false, None);
+    assert!(inspect_zip(&valid, &PackageLimits::default(), Some(&schema)).is_ok());
+
+    let wrong_prefix = build_cartoridge_zip("com.other.plugin", "1.0.0", None, false, None);
+    assert!(inspect_zip(&wrong_prefix, &PackageLimits::default(), Some(&schema)).is_err());
 }
 
 #[laravel::test]
@@ -161,23 +142,24 @@ fn inspect_zip_verifies_real_cartoridge_sample_realm_fixture() {
     }
 
     let bytes = std::fs::read(fixture_path).expect("read sample-realm.zip");
-    let inspected = inspect_zip(&bytes, &PackageLimits::default()).expect("sample-realm.zip should pass inspection");
+    let inspected =
+        inspect_zip(&bytes, &PackageLimits::default(), None).expect("sample-realm.zip should pass inspection");
     assert_eq!(inspected.id, "com.cartoridge.sample-realm");
     assert!(inspected.signature.is_some());
 }
 
 #[laravel::test]
 fn inspect_zip_rejects_corrupted_traversal_orphan_and_hash_mismatch() {
-    assert!(inspect_zip(b"not-a-zip", &PackageLimits::default()).is_err());
+    assert!(inspect_zip(b"not-a-zip", &PackageLimits::default(), None).is_err());
 
-    let traversal = build_cartoridge_zip("org.cartoridge.bad", "1.0.0", None, false, Some("../evil.txt"));
-    assert!(inspect_zip(&traversal, &PackageLimits::default()).is_err());
+    let traversal = build_cartoridge_zip("org.example.bad", "1.0.0", None, false, Some("../evil.txt"));
+    assert!(inspect_zip(&traversal, &PackageLimits::default(), None).is_err());
 
-    let orphan = build_cartoridge_zip("org.cartoridge.bad", "1.0.0", None, false, Some("extra.bin"));
-    assert!(inspect_zip(&orphan, &PackageLimits::default()).is_err());
+    let orphan = build_cartoridge_zip("org.example.bad", "1.0.0", None, false, Some("extra.bin"));
+    assert!(inspect_zip(&orphan, &PackageLimits::default(), None).is_err());
 
-    let bad_hash = build_cartoridge_zip("org.cartoridge.bad", "1.0.0", None, true, None);
-    assert!(inspect_zip(&bad_hash, &PackageLimits::default()).is_err());
+    let bad_hash = build_cartoridge_zip("org.example.bad", "1.0.0", None, true, None);
+    assert!(inspect_zip(&bad_hash, &PackageLimits::default(), None).is_err());
 }
 
 #[laravel::test]
@@ -220,7 +202,7 @@ async fn ingest_release_enforces_unsigned_policy_and_auto_signs(app: Application
     let stored_bytes = app::support::mirror_storage::disk()?
         .get(&ingested.release.archive_path)
         .await?;
-    let re_inspected = inspect_zip(&stored_bytes, &PackageLimits::default()).expect("stored signed zip valid");
+    let re_inspected = inspect_zip(&stored_bytes, &PackageLimits::default(), None).expect("stored signed zip valid");
     assert!(re_inspected.signature.is_some());
 
     let key = SigningKey::find_or_fail(ingested.generated_key.unwrap().id).await?;

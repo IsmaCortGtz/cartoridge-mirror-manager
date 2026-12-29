@@ -53,7 +53,8 @@ pub async fn ingest_release(options: IngestOptions<'_>) -> Result<IngestedReleas
     };
 
     let mut zip_bytes = options.zip_bytes;
-    let mut inspected = inspect_zip(&zip_bytes, &limits)?;
+    let schema = options.mirror.manifest_schema.as_deref();
+    let mut inspected = inspect_zip(&zip_bytes, &limits, schema)?;
     let mut generated_key = None;
 
     if inspected.signature.is_none() {
@@ -80,7 +81,7 @@ pub async fn ingest_release(options: IngestOptions<'_>) -> Result<IngestedReleas
                 .expect("server-managed signing key must contain private key");
             let (sig_bytes, _verified) = signing::sign_manifest_bytes(&inspected.manifest_bytes, private_key)?;
             zip_bytes = signing::embed_signature_in_zip(&zip_bytes, &sig_bytes)?;
-            inspected = inspect_zip(&zip_bytes, &limits)?;
+            inspected = inspect_zip(&zip_bytes, &limits, schema)?;
         } else if !options.mirror.allow_unsigned_uploads {
             return Err(IngestError::UnsignedNotAllowed);
         }
@@ -101,7 +102,7 @@ pub async fn ingest_release(options: IngestOptions<'_>) -> Result<IngestedReleas
                 description: inspected.description.clone(),
                 license: inspected.license.clone(),
                 keywords: Json(inspected.keywords.clone()),
-                metadata: json!({ "cartoridge": inspected.cartoridge_preview }),
+                metadata: inspected.metadata.clone(),
             })
             .await?
         }
@@ -116,11 +117,6 @@ pub async fn ingest_release(options: IngestOptions<'_>) -> Result<IngestedReleas
     }
 
     let archive_path = mirror_storage::archive_path(&options.mirror.slug, &inspected.id, &inspected.version)?;
-    let cover_target = inspected
-        .extracted_cover
-        .as_ref()
-        .map(|(ext, _)| mirror_storage::cover_path(&options.mirror.slug, &inspected.id, ext))
-        .transpose()?;
     let icon_target = inspected
         .extracted_icon
         .as_ref()
@@ -134,10 +130,6 @@ pub async fn ingest_release(options: IngestOptions<'_>) -> Result<IngestedReleas
         disk.put(&archive_path, zip_bytes.as_slice()).await?;
         written_paths.push(archive_path.clone());
 
-        if let (Some(path), Some((_, bytes))) = (&cover_target, &inspected.extracted_cover) {
-            disk.put(path, bytes.as_slice()).await?;
-            written_paths.push(path.clone());
-        }
         if let (Some(path), Some((_, bytes))) = (&icon_target, &inspected.extracted_icon) {
             disk.put(path, bytes.as_slice()).await?;
             written_paths.push(path.clone());
@@ -166,8 +158,7 @@ pub async fn ingest_release(options: IngestOptions<'_>) -> Result<IngestedReleas
             description: inspected.description.clone(),
             license: inspected.license.clone(),
             keywords: Json(inspected.keywords.clone()),
-            metadata: json!({ "cartoridge": inspected.cartoridge_preview }),
-            cover_path: cover_target.clone().or_else(|| extension.cover_path.clone()),
+            metadata: inspected.metadata.clone(),
             icon_path: icon_target.clone().or_else(|| extension.icon_path.clone()),
         })
         .await?;
