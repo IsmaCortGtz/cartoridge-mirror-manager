@@ -1,6 +1,6 @@
 use laravel::auth::{Authenticate, RequirePassword};
 use laravel::http::NoContent;
-use laravel::http::middleware::Throttle;
+use laravel::http::middleware::{LimitUploads, Throttle, Timeout};
 use laravel::prelude::*;
 
 use crate::http::handlers::{admin, auth, docs, two_factor, welcome};
@@ -66,7 +66,9 @@ pub fn routes(route: &mut Router) {
             route.patch("/extensions/{extension}", admin::extensions::update_extension);
 
             route.get("/extensions/{extension}/releases", admin::releases::index);
-            route.post("/mirrors/{mirror}/releases", admin::releases::store);
+            route
+                .post("/mirrors/{mirror}/releases", admin::releases::store)
+                .middleware((LimitUploads::megabytes(512), Timeout::after(5.minutes())));
             route.post("/releases/{extension_release}/deprecate", admin::releases::deprecate);
             route.post(
                 "/releases/{extension_release}/undeprecate",
