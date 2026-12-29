@@ -9,7 +9,11 @@ use crate::http::middleware::{require_active_user, require_two_factor_enrolled};
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.get("/csrf-cookie", async || NoContent);
+    route.get("/login", welcome::show);
+    route.get("/setup-2fa", welcome::show);
     route.get("/two-factor-challenge", welcome::two_factor_challenge);
+    route.get("/admin", welcome::show);
+    route.get("/admin/{*path}", welcome::show);
     route.get("/docs", docs::page_index);
     route.get("/docs/{slug}", docs::page_show);
     route.get("/api/docs", docs::api_index);
@@ -42,6 +46,9 @@ pub fn routes(route: &mut Router) {
         .prefix("/api/admin")
         .middleware((Authenticate, require_active_user, require_two_factor_enrolled))
         .group(|route| {
+            route.get("/dashboard", admin::dashboard::show);
+            route.get("/audit-events", admin::audit_events::index);
+
             route.get("/users", admin::users::index);
             route.post("/users", admin::users::store);
             route.get("/users/{user}", admin::users::show);
