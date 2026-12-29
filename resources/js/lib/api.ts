@@ -46,15 +46,18 @@ export interface ExtensionRelease {
     id: number;
     extension_id: number;
     version: string;
-    changelog: string | null;
     archive_path: string;
-    archive_size_bytes: number;
     sha256: string;
+    size: number;
+    required_library_version: string;
+    required_app_version: string;
     signed: boolean;
-    signing_key_id: number | null;
-    min_app_version: string | null;
+    signer_fingerprint: string | null;
+    changelog: string | null;
     deprecated: boolean;
+    published_at: string | null;
     created_at: string;
+    updated_at: string;
 }
 
 export interface SigningKeySummary {

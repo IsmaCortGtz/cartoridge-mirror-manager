@@ -177,6 +177,7 @@ export const PackageDetailPage: Component = () => {
     };
 
     const formatBytes = (bytes: number) => {
+        if (!Number.isFinite(bytes) || bytes < 0) return '-';
         if (bytes < 1024) return `${bytes} B`;
         if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
         return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -367,7 +368,7 @@ export const PackageDetailPage: Component = () => {
                                                             </Show>
                                                         </td>
                                                         <td class="px-4 py-3 text-xs text-slate-300">
-                                                            {formatBytes(release.archive_size_bytes)}
+                                                            {formatBytes(release.size)}
                                                         </td>
                                                         <td class="px-4 py-3">
                                                             <div class="flex items-center gap-2">
