@@ -8,6 +8,7 @@ Master registry for all action plans. Multiple plans may coexist (`active`, `in_
 | --- | --- | --- | --- | --- | --- | --- |
 | `0001` | [CartoRidge Mirror Manager MVP](./0001-mirror-manager-mvp.md) | `done` | `33/33` | None | Full MVP | Phases 0–7: environment, SQLite, username+TOTP 2FA, `.zip` ingestion & signing, multi-mirror `/mirror`, public `/docs`, SolidJS UI, QA |
 | `0002` | [Docker Distribution, Multi-Arch CI & Documentation Overhaul](./0002-docker-and-docs.md) | `done` | `14/14` | None | Docker, CI, Docs | Minimal Docker image, Nginx mirror cache sidecar, Compose examples (custom ports, TLS/no-TLS, volumes), native `amd64`/`arm64` GHCR workflows (no QEMU), expanded `docs/` |
+| `0003` | [RN-Extended Generic Rebrand & Per-Mirror JSON Schema](./0003-rn-extended-generic-rebrand.md) | `pending` | `0/16` | None | Backend, UI, Rebrand, GHCR | Generic `react-native-extended` validation (`none` / `json-schema`), icon preview in UI, `APP_NAME` fix, visual refresh, full rebrand & repo/GHCR rename |
 
 ## Managing Multiple Plans
 
