@@ -1,0 +1,197 @@
+export interface AuthUser {
+    id: number;
+    username: string;
+    display_name: string;
+    role: 'admin' | 'maintainer';
+    has_two_factor: boolean;
+    requires_two_factor_setup: boolean;
+    must_change_password: boolean;
+    disabled_at: string | null;
+}
+
+export interface Mirror {
+    id: number;
+    slug: string;
+    name: string;
+    description: string | null;
+    public_url: string | null;
+    is_default: boolean;
+    access_mode: 'public' | 'token';
+    read_token_header: string;
+    allow_unsigned_uploads: boolean;
+    default_sign_uploads: boolean;
+    max_archive_bytes: number;
+    enabled: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Extension {
+    id: number;
+    mirror_id: number;
+    extension_id: string;
+    name: string;
+    description: string | null;
+    author: string | null;
+    homepage: string | null;
+    license: string | null;
+    cover_path: string | null;
+    icon_path: string | null;
+    published: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ExtensionRelease {
+    id: number;
+    extension_id: number;
+    version: string;
+    changelog: string | null;
+    archive_path: string;
+    archive_size_bytes: number;
+    sha256: string;
+    signed: boolean;
+    signing_key_id: number | null;
+    min_app_version: string | null;
+    deprecated: boolean;
+    created_at: string;
+}
+
+export interface SigningKeySummary {
+    id: number;
+    mirror_id: number;
+    extension_id: number | null;
+    label: string;
+    public_key: string;
+    fingerprint: string;
+    enabled: boolean;
+    server_managed: boolean;
+    created_at?: string;
+}
+
+export interface AuditEvent {
+    id: number;
+    actor_user_id: number | null;
+    action: string;
+    target_type: string | null;
+    target_id: string | null;
+    metadata: Record<string, unknown>;
+    ip_address: string | null;
+    created_at: string;
+}
+
+export interface DashboardData {
+    counts: {
+        mirrors: number;
+        extensions: number;
+        releases: number;
+        signing_keys: number;
+        users: number;
+    };
+    mirrors: Mirror[];
+    recent_audit_events: AuditEvent[];
+}
+
+export class ApiError extends Error {
+    readonly status: number;
+    readonly errors: Record<string, string[]>;
+
+    constructor(status: number, message: string, errors: Record<string, string[]> = {}) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+        this.errors = errors;
+    }
+
+    firstError(field?: string): string {
+        if (field && this.errors[field]?.length) {
+            return this.errors[field][0];
+        }
+        const firstKey = Object.keys(this.errors)[0];
+        if (firstKey && this.errors[firstKey]?.length) {
+            return this.errors[firstKey][0];
+        }
+        return this.message;
+    }
+}
+
+export function readCsrfToken(): string | null {
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    if (match?.[1]) {
+        try {
+            return decodeURIComponent(match[1]);
+        } catch {
+            return match[1];
+        }
+    }
+
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
+    return meta?.content || null;
+}
+
+export async function apiRequest<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+    const method = (init.method ?? 'GET').toUpperCase();
+    const isMutating = method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS';
+    const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
+
+    const headers = new Headers(init.headers);
+    if (!headers.has('Accept')) {
+        headers.set('Accept', 'application/json');
+    }
+    if (!isFormData && init.body !== undefined && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+    }
+    if (isMutating) {
+        const csrf = readCsrfToken();
+        if (csrf && !headers.has('X-XSRF-TOKEN')) {
+            headers.set('X-XSRF-TOKEN', csrf);
+        }
+    }
+
+    const response = await fetch(path, {
+        ...init,
+        method,
+        headers,
+        credentials: 'same-origin',
+    });
+
+    if (response.status === 204) {
+        return undefined as T;
+    }
+
+    const contentType = response.headers.get('content-type') ?? '';
+    const isJson = contentType.includes('application/json');
+    const payload = isJson ? await response.json().catch(() => null) : null;
+
+    if (!response.ok) {
+        const message =
+            (payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string'
+                ? payload.error
+                : null) ??
+            (payload && typeof payload === 'object' && 'message' in payload && typeof payload.message === 'string'
+                ? payload.message
+                : null) ??
+            `Request failed (${response.status})`;
+
+        const errors: Record<string, string[]> = {};
+        if (
+            payload &&
+            typeof payload === 'object' &&
+            'errors' in payload &&
+            payload.errors &&
+            typeof payload.errors === 'object'
+        ) {
+            for (const [key, value] of Object.entries(payload.errors as Record<string, unknown>)) {
+                if (Array.isArray(value)) {
+                    errors[key] = value.map(String);
+                } else if (typeof value === 'string') {
+                    errors[key] = [value];
+                }
+            }
+        }
+
+        throw new ApiError(response.status, message, errors);
+    }
+
+    return payload as T;
+}
