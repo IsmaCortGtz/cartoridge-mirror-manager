@@ -68,6 +68,33 @@ Each mirror can be configured individually in the admin console:
 }
 ```
 
+## App Version Compatibility & Multi-Mirror Strategy
+
+### Client-Side Compatibility Filtering
+
+The mirror server is stateless and does not filter `repository.json` by app version. Instead, it serves the full catalog for the requested mirror, and `react-native-extended` evaluates each entry in `releases[]` on the client side using:
+
+- `requiredAppVersion` (SemVer range for the host app)
+- `requiredLibraryVersion` (SemVer range for `react-native-extended`)
+- `platforms` (`ios`, `android`, `web`)
+
+### Shared Mirror vs. Separate Mirrors
+
+- **Same mirror (compatible app versions):** For backward-compatible releases (for example, `1.0` → `1.1` → `1.2`), a single mirror is sufficient. Per-release `requiredAppVersion` and `requiredLibraryVersion` constraints let each client select a compatible release.
+- **Separate mirrors (breaking extension API changes):** When a new major app version introduces incompatible internal extension APIs (for example, app `1.0` vs. `2.0`), use separate named mirrors such as:
+  - `/mirror/v1/repository.json`
+  - `/mirror/v2/repository.json`
+
+  Although `releases[]` entries with different `requiredAppVersion` ranges can technically coexist in one catalog, `extensions[].latestVersion` and `extensions[].metadata.cartoridge.apiVersion` are declared once per extension rather than per release. Separating mirrors isolates `latestVersion`, `apiVersion`, signing keys, and eventual deprecation of older API lines without impacting newer clients.
+
+### Hardcoded Official Mirror URLs
+
+If a client app ships a hardcoded, non-editable official mirror URL:
+
+1. Point it to a **versioned mirror slug** (for example, `https://mirror.example.com/mirror/v1/repository.json`) rather than relying solely on the default `/mirror/repository.json`.
+2. When a breaking extension API change ships in a new app version (for example, `2.0`), configure the new app build to use the new mirror slug (`https://mirror.example.com/mirror/v2/repository.json`).
+3. **Keep the previous mirror online** (for example, `/mirror/v1/repository.json`) so existing `1.x` installations continue to resolve catalogs, verify signatures, and download compatible packages uninterrupted.
+
 ## Integrity & Signature Guarantees
 
 - **Exact byte size & SHA-256**: Archive download responses include `Content-Length` matching `release.size`, `ETag`, and `X-Content-SHA256` matching `release.sha256`.
