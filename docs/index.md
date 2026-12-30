@@ -1,6 +1,6 @@
 # RN-Extended Mirror Manager Documentation
 
-Welcome to the operator handbook for **RN-Extended Mirror Manager**—a lightweight, self-hosted extension repository mirror and admin console for [react-native-extended](../README.md).
+Welcome to the operator handbook for **RN-Extended Mirror Manager**—a lightweight, self-hosted extension repository mirror and admin console for [react-native-extended](https://github.com/IsmaCortGtz/react-native-extended).
 
 These Markdown files under `docs/` are the single source of truth and are rendered **live inside the app** at `/docs` (with `Accept: text/markdown` content negotiation).
 
