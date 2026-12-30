@@ -4,6 +4,7 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { PasswordConfirmModal } from '../../components/PasswordConfirmModal';
 import { ApiError, apiRequest, type Mirror, type SigningKeySummary } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { copyToClipboard } from '../../lib/clipboard';
 
 export const MirrorsPage: Component = () => {
     const { user } = useAuth();
@@ -102,9 +103,11 @@ export const MirrorsPage: Component = () => {
     };
 
     const copyUrl = async (mirror: Mirror) => {
-        await navigator.clipboard.writeText(mirrorUrl(mirror));
-        setCopiedSlug(mirror.slug);
-        setTimeout(() => setCopiedSlug(null), 1800);
+        const ok = await copyToClipboard(mirrorUrl(mirror));
+        if (ok) {
+            setCopiedSlug(mirror.slug);
+            setTimeout(() => setCopiedSlug(null), 1800);
+        }
     };
 
     const handleCreateMirror = async (event: Event) => {
@@ -439,7 +442,11 @@ export const MirrorsPage: Component = () => {
                                         <button
                                             type="button"
                                             onClick={() => void copyUrl(mirror())}
-                                            class="rounded border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                                            class={`rounded border px-2.5 py-1 text-xs font-medium transition ${
+                                                copiedSlug() === mirror().slug
+                                                    ? 'border-teal-500/60 bg-teal-500/15 text-teal-300'
+                                                    : 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                                            }`}
                                         >
                                             {copiedSlug() === mirror().slug ? 'Copied!' : 'Copy URL'}
                                         </button>

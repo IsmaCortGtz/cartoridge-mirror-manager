@@ -1,5 +1,6 @@
 import { A, useParams } from '@solidjs/router';
 import { createEffect, createMemo, createResource, createSignal, For, Show, type Component } from 'solid-js';
+import { copyToClipboard } from '../lib/clipboard';
 
 interface DocNavItem {
     slug: string;
@@ -83,7 +84,10 @@ function enhanceDocContent(article: HTMLElement): void {
         let resetTimer: number | undefined;
         copyBtn.addEventListener('click', () => {
             const text = code?.textContent ?? pre.textContent ?? '';
-            void navigator.clipboard.writeText(text).then(() => {
+            void copyToClipboard(text).then((ok) => {
+                if (!ok) {
+                    return;
+                }
                 copyBtn.textContent = 'Copied!';
                 copyBtn.dataset.copied = 'true';
                 if (resetTimer !== undefined) {
@@ -155,7 +159,10 @@ export const DocsPage: Component = () => {
         if (!markdown) {
             return;
         }
-        void navigator.clipboard.writeText(markdown).then(() => {
+        void copyToClipboard(markdown).then((ok) => {
+            if (!ok) {
+                return;
+            }
             setCopiedMarkdown(true);
             window.setTimeout(() => setCopiedMarkdown(false), 1800);
         });

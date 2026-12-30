@@ -2,8 +2,16 @@ import { A, useNavigate, useParams } from '@solidjs/router';
 import { createSignal, For, onMount, Show, type Component } from 'solid-js';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PasswordConfirmModal } from '../../components/PasswordConfirmModal';
-import { ApiError, apiRequest, type Extension, type ExtensionRelease, type Mirror } from '../../lib/api';
+import {
+    ApiError,
+    apiRequest,
+    apiUploadWithProgress,
+    type Extension,
+    type ExtensionRelease,
+    type Mirror,
+} from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { copyToClipboard } from '../../lib/clipboard';
 
 export const PackageDetailPage: Component = () => {
     const { user } = useAuth();
@@ -25,6 +33,7 @@ export const PackageDetailPage: Component = () => {
     const [uploadChangelog, setUploadChangelog] = createSignal('');
     const [uploadSignIfUnsigned, setUploadSignIfUnsigned] = createSignal(true);
     const [uploading, setUploading] = createSignal(false);
+    const [uploadProgress, setUploadProgress] = createSignal<number | null>(null);
 
     // Password confirmation modal
     const [pendingAction, setPendingAction] = createSignal<(() => Promise<void>) | null>(null);
@@ -110,6 +119,7 @@ export const PackageDetailPage: Component = () => {
         setError(null);
         setNotice(null);
         setUploading(true);
+        setUploadProgress(0);
         try {
             const form = new FormData();
             form.append('archive', file);
@@ -118,14 +128,11 @@ export const PackageDetailPage: Component = () => {
             }
             form.append('sign_if_unsigned', uploadSignIfUnsigned() ? 'true' : 'false');
 
-            const res = await apiRequest<{
+            const res = await apiUploadWithProgress<{
                 extension: Extension;
                 release: ExtensionRelease;
                 generated_key_id: number | null;
-            }>(`/api/admin/mirrors/${ext.mirror_id}/releases`, {
-                method: 'POST',
-                body: form,
-            });
+            }>(`/api/admin/mirrors/${ext.mirror_id}/releases`, form, (percent) => setUploadProgress(percent));
             setUploadFile(null);
             setUploadChangelog('');
             setShowUpload(false);
@@ -142,6 +149,7 @@ export const PackageDetailPage: Component = () => {
             }
         } finally {
             setUploading(false);
+            setUploadProgress(null);
         }
     };
 
@@ -171,9 +179,11 @@ export const PackageDetailPage: Component = () => {
     };
 
     const copySha = async (release: ExtensionRelease) => {
-        await navigator.clipboard.writeText(release.sha256);
-        setCopiedSha(release.id);
-        setTimeout(() => setCopiedSha(null), 1600);
+        const ok = await copyToClipboard(release.sha256);
+        if (ok) {
+            setCopiedSha(release.id);
+            setTimeout(() => setCopiedSha(null), 1600);
+        }
     };
 
     const formatBytes = (bytes: number) => {
@@ -349,6 +359,26 @@ export const PackageDetailPage: Component = () => {
                                             {uploading() ? 'Uploading...' : 'Upload .zip'}
                                         </button>
                                     </div>
+                                    <Show when={uploading()}>
+                                        <div class="flex flex-col gap-1.5 pt-1">
+                                            <div class="flex items-center justify-between text-xs text-slate-300">
+                                                <span>
+                                                    {(uploadProgress() ?? 0) >= 100
+                                                        ? 'Processing, validating & signing on server…'
+                                                        : `Uploading archive… ${uploadProgress() ?? 0}%`}
+                                                </span>
+                                                <span class="font-mono text-teal-300">{uploadProgress() ?? 0}%</span>
+                                            </div>
+                                            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                                                <div
+                                                    class={`h-full rounded-full bg-teal-400 transition-all duration-150 ${
+                                                        (uploadProgress() ?? 0) >= 100 ? 'animate-pulse' : ''
+                                                    }`}
+                                                    style={{ width: `${Math.max(4, uploadProgress() ?? 0)}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    </Show>
                                 </form>
                             </Show>
 

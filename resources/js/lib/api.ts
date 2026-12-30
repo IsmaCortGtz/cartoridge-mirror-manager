@@ -201,3 +201,83 @@ export async function apiRequest<T = unknown>(path: string, init: RequestInit = 
 
     return payload as T;
 }
+
+export function apiUploadWithProgress<T = unknown>(
+    path: string,
+    formData: FormData,
+    onProgress: (percent: number) => void,
+): Promise<T> {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', path, true);
+        xhr.withCredentials = true;
+        xhr.setRequestHeader('Accept', 'application/json');
+
+        const csrf = readCsrfToken();
+        if (csrf) {
+            xhr.setRequestHeader('X-XSRF-TOKEN', csrf);
+        }
+
+        xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable && event.total > 0) {
+                onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+            }
+        };
+
+        xhr.onerror = () => {
+            reject(new ApiError(0, 'Network error while uploading archive.'));
+        };
+
+        xhr.onabort = () => {
+            reject(new ApiError(0, 'Upload aborted.'));
+        };
+
+        xhr.onload = () => {
+            const contentType = xhr.getResponseHeader('content-type') ?? '';
+            const isJson = contentType.includes('application/json');
+            let payload: unknown = null;
+            if (isJson && xhr.responseText) {
+                try {
+                    payload = JSON.parse(xhr.responseText);
+                } catch {
+                    payload = null;
+                }
+            }
+
+            if (xhr.status >= 200 && xhr.status < 300) {
+                resolve(payload as T);
+                return;
+            }
+
+            const message =
+                (payload && typeof payload === 'object' && 'error' in payload && typeof payload.error === 'string'
+                    ? payload.error
+                    : null) ??
+                (payload && typeof payload === 'object' && 'message' in payload && typeof payload.message === 'string'
+                    ? payload.message
+                    : null) ??
+                `Upload failed (${xhr.status})`;
+
+            const errors: Record<string, string[]> = {};
+            if (
+                payload &&
+                typeof payload === 'object' &&
+                'errors' in payload &&
+                payload.errors &&
+                typeof payload.errors === 'object'
+            ) {
+                for (const [key, value] of Object.entries(payload.errors as Record<string, unknown>)) {
+                    if (Array.isArray(value)) {
+                        errors[key] = value.map(String);
+                    } else if (typeof value === 'string') {
+                        errors[key] = [value];
+                    }
+                }
+            }
+
+            reject(new ApiError(xhr.status, message, errors));
+        };
+
+        xhr.send(formData);
+    });
+}

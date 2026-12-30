@@ -1,8 +1,9 @@
 import { A } from '@solidjs/router';
 import { createSignal, For, onMount, Show, type Component } from 'solid-js';
 import { AdminLayout } from '../../components/AdminLayout';
-import { ApiError, apiRequest, type DashboardData } from '../../lib/api';
+import { ApiError, apiRequest, type DashboardData, type Mirror } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { copyToClipboard } from '../../lib/clipboard';
 
 export const DashboardPage: Component = () => {
     const { user } = useAuth();
@@ -23,12 +24,17 @@ export const DashboardPage: Component = () => {
         }
     });
 
-    const mirrorUrl = (slug: string) => `${window.location.origin}/mirror/${slug}/repository.json`;
+    const mirrorUrl = (mirror: Mirror) => {
+        const origin = mirror.public_url?.replace(/\/+$/, '') || window.location.origin;
+        return `${origin}/mirror/${mirror.slug}/repository.json`;
+    };
 
-    const copyUrl = async (slug: string) => {
-        await navigator.clipboard.writeText(mirrorUrl(slug));
-        setCopiedSlug(slug);
-        setTimeout(() => setCopiedSlug(null), 1800);
+    const copyUrl = async (mirror: Mirror) => {
+        const ok = await copyToClipboard(mirrorUrl(mirror));
+        if (ok) {
+            setCopiedSlug(mirror.slug);
+            setTimeout(() => setCopiedSlug(null), 1800);
+        }
     };
 
     const kpis = () => {
@@ -125,13 +131,17 @@ export const DashboardPage: Component = () => {
                                                     </span>
                                                 </div>
                                                 <code class="mt-1 block truncate text-xs text-sky-300">
-                                                    {mirrorUrl(mirror.slug)}
+                                                    {mirrorUrl(mirror)}
                                                 </code>
                                             </div>
                                             <button
                                                 type="button"
-                                                onClick={() => void copyUrl(mirror.slug)}
-                                                class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                                                onClick={() => void copyUrl(mirror)}
+                                                class={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                                                    copiedSlug() === mirror.slug
+                                                        ? 'border-teal-500/60 bg-teal-500/15 text-teal-300'
+                                                        : 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                                                }`}
                                             >
                                                 {copiedSlug() === mirror.slug ? 'Copied!' : 'Copy URL'}
                                             </button>

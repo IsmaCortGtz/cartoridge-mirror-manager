@@ -1,7 +1,7 @@
 import { A, useNavigate, useSearchParams } from '@solidjs/router';
 import { createMemo, createSignal, For, onMount, Show, type Component } from 'solid-js';
 import { AdminLayout } from '../../components/AdminLayout';
-import { ApiError, apiRequest, type Extension, type Mirror } from '../../lib/api';
+import { ApiError, apiRequest, apiUploadWithProgress, type Extension, type Mirror } from '../../lib/api';
 
 export const PackagesPage: Component = () => {
     const navigate = useNavigate();
@@ -20,6 +20,7 @@ export const PackagesPage: Component = () => {
     const [uploadChangelog, setUploadChangelog] = createSignal('');
     const [uploadSignIfUnsigned, setUploadSignIfUnsigned] = createSignal(true);
     const [uploading, setUploading] = createSignal(false);
+    const [uploadProgress, setUploadProgress] = createSignal<number | null>(null);
 
     const selectedMirrorFilter = () => searchParams.mirror ?? '';
 
@@ -107,6 +108,7 @@ export const PackagesPage: Component = () => {
 
         setError(null);
         setUploading(true);
+        setUploadProgress(0);
         try {
             const form = new FormData();
             form.append('archive', file);
@@ -115,10 +117,11 @@ export const PackagesPage: Component = () => {
             }
             form.append('sign_if_unsigned', uploadSignIfUnsigned() ? 'true' : 'false');
 
-            const res = await apiRequest<{ extension: Extension }>(`/api/admin/mirrors/${mirrorId}/releases`, {
-                method: 'POST',
-                body: form,
-            });
+            const res = await apiUploadWithProgress<{ extension: Extension }>(
+                `/api/admin/mirrors/${mirrorId}/releases`,
+                form,
+                (percent) => setUploadProgress(percent),
+            );
             setUploadFile(null);
             setUploadChangelog('');
             setShowUpload(false);
@@ -131,6 +134,7 @@ export const PackagesPage: Component = () => {
             }
         } finally {
             setUploading(false);
+            setUploadProgress(null);
         }
     };
 
@@ -218,6 +222,26 @@ export const PackagesPage: Component = () => {
                                 {uploading() ? 'Uploading...' : 'Upload package'}
                             </button>
                         </div>
+                        <Show when={uploading()}>
+                            <div class="flex flex-col gap-1.5 pt-1">
+                                <div class="flex items-center justify-between text-xs text-slate-300">
+                                    <span>
+                                        {(uploadProgress() ?? 0) >= 100
+                                            ? 'Processing, validating & signing on server…'
+                                            : `Uploading archive… ${uploadProgress() ?? 0}%`}
+                                    </span>
+                                    <span class="font-mono text-teal-300">{uploadProgress() ?? 0}%</span>
+                                </div>
+                                <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                                    <div
+                                        class={`h-full rounded-full bg-teal-400 transition-all duration-150 ${
+                                            (uploadProgress() ?? 0) >= 100 ? 'animate-pulse' : ''
+                                        }`}
+                                        style={{ width: `${Math.max(4, uploadProgress() ?? 0)}%` }}
+                                    />
+                                </div>
+                            </div>
+                        </Show>
                     </form>
                 </Show>
 
