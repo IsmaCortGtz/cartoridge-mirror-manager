@@ -16,7 +16,7 @@ Then add these variables in Portainer's **Environment variables** section for th
 
 | Variable | Example Value | Description |
 | --- | --- | --- |
-| `APP_NAME` | `RN-Extended Mirror Manager` | Optional browser tab title override (defaults to `RN-Extended Mirror Manager`) |
+| `APP_NAME` | `RN-Extended Mirror Manager` | Optional override: baked into the image `ENV` by default, so only add it to the stack `environment:` / **Environment variables** if you want a custom browser tab title |
 | `APP_KEY` | `base64:REPLACE_WITH_GENERATED_KEY` | Required encryption key for sessions, 2FA secrets, and Ed25519 keys |
 | `ADMIN_BIND_IP` | `100.64.0.10` | Private VPN/LAN interface IP (for example WireGuard or Tailscale) |
 | `ADMIN_PORT` | `8080` | Host port for the admin console, API, and docs |

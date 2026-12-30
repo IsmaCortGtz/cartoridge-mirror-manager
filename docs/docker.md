@@ -80,7 +80,7 @@ sudo chown -R 10001:10001 ./data
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `APP_NAME` | `RN-Extended Mirror Manager` | Display name shown in the browser tab title and UI |
+| `APP_NAME` | `RN-Extended Mirror Manager` | Built into the image `ENV` by default; pass `-e APP_NAME="..."` (`docker run`) or add it under `environment:` in `compose.yml` only if you want to customize it |
 | `APP_KEY` | *(required)* | Encryption key (`base64:...`) for sessions, 2FA secrets, and Ed25519 keys |
 | `APP_URL` | `http://localhost:8000` | Public base URL including scheme and non-standard port (for example `https://mirror.example.com:8443`) |
 | `APP_ENV` | `production` | Runtime environment |
